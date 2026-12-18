@@ -1,0 +1,36 @@
+# Claves y configuración privada
+.env
+.env.*
+!.env.example
+
+# Notas internas: costos, investigación y pendientes del dueño
+notas/
+
+# Dependencias
+node_modules/
+
+# Compilación y despliegue
+.next/
+out/
+build/
+dist/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# Pruebas y registros
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Configuración local de agentes y herramientas. Lo común está en AGENTS.md
+.claude/
+deska.canvas.json
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

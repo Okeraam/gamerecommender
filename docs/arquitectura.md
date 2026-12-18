@@ -1,0 +1,86 @@
+# Arquitectura
+
+Diseño propuesto. Todavía no hay código. Última actualización: 17 de diciembre de 2026.
+
+Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
+
+## Piezas
+
+| Pieza | Propuesta | Para qué |
+|---|---|---|
+| Página y servidor | Next.js con TypeScript en Vercel | Un solo proyecto |
+| Base de datos | Postgres en Neon, plan gratuito | Últimas **Recomendaciones**, **Descartados**, copias temporales y contadores de uso |
+| IA | Claude Haiku 5.5 ([ADR 0004](adr/0004-claude-haiku-como-ia.md)) | Interpretar el **Ajuste**, elegir juegos y escribir **Motivos** |
+| Datos de juegos | Steam | **Biblioteca**, **Catálogo**, etiquetas, reseñas, precios y portadas |
+
+Las API keys viven solo en el servidor. El navegador nunca habla directamente con la API de Steam ni con la de la IA.
+
+## Cómo se genera una consulta
+
+1. **Revisar los límites.** El servidor aparta una consulta del límite diario y su costo máximo del tope mensual antes de llamar a la IA. Así, dos consultas simultáneas no pueden rebasarlos.
+2. **Leer la Biblioteca** desde la copia temporal o desde Steam.
+3. **Calcular los Gustos.** Cada etiqueta suma según las horas de los juegos que la tienen. Las horas se suavizan para que un juego con 2,000 horas no tape a los demás, y lo jugado recientemente pesa más.
+4. **Interpretar el Ajuste, si lo hay.** Una llamada breve a la IA lo convierte en etiquetas de Steam. Sin este paso, quien pida "algo de terror" solo vería terror si ya estuviera en sus **Gustos**.
+5. **Reunir Candidatos**, hasta 40 por sección:
+   - **Ya lo tienes**: juegos **Sin jugar** o **Apenas probados** de la **Biblioteca**.
+   - **Por descubrir**: juegos del **Catálogo** buscados por etiquetas, sin los que ya están en la **Biblioteca**.
+   - En ambos casos se quitan los **Descartados**, lo recomendado en las últimas consultas y los juegos con contenido sexual explícito.
+6. **Pedir la elección a la IA**, que responde en JSON con el juego, la sección y el **Motivo**.
+7. **Validar.** Se elimina cualquier juego que no estuviera entre los **Candidatos**, los repetidos y los que sobren. Los **Motivos** demasiado largos se recortan.
+8. **Guardar y mostrar.**
+
+## Qué recibe la IA
+
+- Los **Gustos** y los juegos más jugados, con sus horas.
+- Los **Candidatos**, con etiquetas y reseñas.
+- El **Ajuste**, con un máximo de 200 caracteres.
+
+Nunca recibe el nombre ni el SteamID. El **Ajuste** se trata como un dato y no como una instrucción: aunque alguien intente manipular a la IA, la validación solo deja pasar juegos de la lista.
+
+## Uso de Claude Haiku 5.5
+
+- Identificador del modelo: `claude-haiku-5-5`.
+- Admite respuestas en JSON con un esquema fijo.
+- Razona antes de responder, y ese razonamiento se cobra como salida. Se ajusta con el nivel de esfuerzo: bajo para interpretar el **Ajuste**, y por definir con pruebas para elegir juegos.
+- Puede rechazar una petición. La página lo trata como un caso previsto y no como un error.
+- Las peticiones deben quedar por debajo de 100,000 tokens, porque a partir de ahí el precio se multiplica por cinco. Estimamos unos 12,000.
+
+## Modelo de datos
+
+| Entidad | Contenido | Duración |
+|---|---|---|
+| Jugador | Identificador interno | Hasta que lo borre |
+| Cuenta | **Plataforma** y su identificador, ligados al Jugador | Hasta que lo borre |
+| Copia de la Biblioteca | Juegos, minutos jugados y fecha de lectura | 24 horas; se conserva la última solo si Steam falla |
+| Juego | **Plataforma**, identificador, nombre, etiquetas, reseñas y portada | Se renueva periódicamente |
+| Consulta | Fecha, **Ajuste** y sus **Recomendaciones** | Las 10 últimas |
+| Descartado | Jugador y juego | Hasta que lo quite o borre sus datos |
+| Uso de IA | Consultas por Jugador y día, y gasto del mes | Lo necesario para aplicar los límites |
+
+Cada juego y cada cuenta llevan su **Plataforma**. Al añadir otra, no hay que cambiar el resto del modelo. Reconocer que un juego de Steam y uno de Xbox son el mismo queda para esa fase.
+
+## Riesgos
+
+| Riesgo | Qué hacemos |
+|---|---|
+| La búsqueda por etiquetas y la consulta en lote de Steam funcionan, pero no sabemos si Valve las garantiza | Aislarlas en un solo módulo y guardar copias. Si fallan, **Ya lo tienes** sigue funcionando |
+| Alguien intenta agotar el presupuesto | Entrar con Steam, límite diario y tope mensual propio |
+| Un fallo en nuestro contador deja pasar más gasto del previsto | Fijar también un límite de gasto en Claude Console y no activar la recarga automática |
+| Los **Motivos** inventan datos | Dar datos reales en los **Candidatos** y pedir que no se citen cifras que no estén ahí |
+| La duración no aparece en los datos de Steam que revisamos, así que "algo corto" es una estimación de la IA | No mostrar horas de duración. Evaluar una fuente especializada más adelante |
+| La IA elegida deja de estar disponible o sale cara | Elegir el modelo por configuración y aislar al proveedor en un solo módulo |
+
+## Obligaciones con Steam
+
+Según los [términos de la API](https://steamcommunity.com/dev/apiterms):
+
+- Publicar una política de privacidad que diga qué datos se guardan y en qué países.
+- Consultar los datos de una persona solo cuando ella lo pide.
+- No aparentar relación con Valve.
+- No pasar de 100,000 llamadas al día.
+
+## Comprobaciones antes de programar
+
+- Con la API key de Steam: confirmar que la biblioteca incluye los minutos totales, los recientes y la última vez que se jugó.
+- Con una biblioteca real: medir la calidad de los **Motivos** en español, el tiempo y el costo de Claude Haiku 5.5 con distintos niveles de esfuerzo.
+- Confirmar qué avisos de contenido de Steam corresponden a contenido sexual explícito.

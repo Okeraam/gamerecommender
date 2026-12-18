@@ -1,0 +1,93 @@
+# Guía para agentes
+
+Índice del proyecto: qué es, dónde está cada cosa y qué reglas seguir. Los detalles viven en los documentos enlazados; aquí solo se resumen.
+
+## El proyecto
+
+Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
+
+**Estado:** el producto y el diseño están definidos, y hay un prototipo visual. Todavía no hay código de la aplicación. El siguiente paso son los componentes atómicos.
+
+## Dónde está cada cosa
+
+| Ruta | Contenido |
+|---|---|
+| [README.md](README.md) | Presentación para quien visita el repositorio |
+| [GLOSSARY.md](GLOSSARY.md) | Significado de cada término y palabras que se evitan |
+| [docs/producto.md](docs/producto.md) | Qué hace la página, qué queda fuera, situaciones especiales y decisiones |
+| [docs/arquitectura.md](docs/arquitectura.md) | Piezas, pasos de una consulta, modelo de datos, riesgos y obligaciones con Steam |
+| [docs/guia-de-estilos.md](docs/guia-de-estilos.md) | Color, letra, espacio, movimiento, componentes y pantallas |
+| [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
+| [prototipo/](prototipo/) | Muestra visual sin conexión, en HTML, CSS y JavaScript |
+| `notas/` | Investigación y pendientes del dueño. Está fuera de Git, así que puede no existir |
+
+## Qué leer según la tarea
+
+| Si vas a... | Lee primero |
+|---|---|
+| Crear o cambiar un componente | Guía de estilos y `prototipo/componentes.html` |
+| Crear o cambiar una pantalla | "Pantallas" en la guía de estilos y "Situaciones especiales" en producto |
+| Trabajar con Steam | Arquitectura, [ADR 0001](docs/adr/0001-solo-steam-en-la-primera-version.md) y [ADR 0002](docs/adr/0002-entrar-con-steam.md) |
+| Trabajar con las recomendaciones o la IA | Arquitectura, [ADR 0003](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md) y [ADR 0004](docs/adr/0004-claude-haiku-como-ia.md) |
+| Guardar datos | "Modelo de datos" en arquitectura y "Protección de menores" en producto |
+| Escribir textos de la página | Glosario y "Reglas comunes" en la guía de estilos |
+
+## Tecnología decidida
+
+- Next.js con TypeScript, en Vercel.
+- Postgres en Neon, como propuesta.
+- Claude Haiku 5.5 (`claude-haiku-5-5`) para las recomendaciones.
+- Datos, portadas y precios de Steam.
+
+## Reglas que no se rompen
+
+1. **Claves:** las API keys viven solo en el servidor. Nunca van al navegador ni a Git.
+2. **Recomendaciones:** la IA solo elige entre los candidatos que reúne la página. Todo juego que no esté en esa lista se descarta.
+3. **Privacidad:** la IA nunca recibe el nombre ni el SteamID del jugador.
+4. **Límites:** 5 consultas al día por jugador y 10 USD al mes en total. Se apartan antes de llamar a la IA.
+5. **Menores:** no se recomiendan juegos con contenido sexual explícito y siempre se avisa de que responde una IA.
+6. **Steam:** el botón para entrar es el oficial, sin modificar, y la página no aparenta relación con Valve.
+
+## Diseño en breve
+
+- Fondo negro puro e interfaz en blanco y grises. El color es de los juegos; el rojo es solo para errores y borrado.
+- Letra DM Sans, esquinas de 6 px y espacios de la escala definida en la guía.
+- Las portadas van de gris a color según lo jugado, siempre con las horas debajo.
+- La biblioteca es una cuadrícula larga. Solo las recomendaciones usan carrusel, y nunca avanza solo.
+- El texto sobre imágenes lleva un velo negro del 66 % como mínimo.
+- Todo se puede usar con teclado y respeta la opción de reducir movimiento.
+
+## Prototipo
+
+Se abre con doble clic en `prototipo/index.html`. No tiene dependencias ni compilación. Es una referencia visual: sirve para copiar medidas y comportamiento, no para reutilizar su código tal cual.
+
+| Archivo | Contenido |
+|---|---|
+| `index.html` | Las tres pantallas: bienvenida, ejemplo y con sesión |
+| `componentes.html` | Todos los componentes con sus estados |
+| `estilos.css` | Valores de diseño, al inicio, y estilos de los componentes |
+| `componentes.css` | Solo ordena la página de componentes |
+| `prototipo.js` | Datos de ejemplo, filtros, carrusel, espera y cambio de pantalla |
+| `img/` | Portadas, fondos ligeros (`*-fondo.webp`) y fondos nítidos (`fondos/*.avif`) |
+
+El enlace decide qué se ve, lo que ayuda a revisar o capturar una pantalla:
+
+| Parámetro | Valores |
+|---|---|
+| `pantalla` | `bienvenida`, `ejemplo`, `sesion` |
+| `grupo` | `tienes`, `descubrir` |
+| `juego` | De `1` a `5` |
+| `fondo` | `portada`, para un juego sin imagen panorámica |
+
+Ejemplo: `index.html#pantalla=sesion&grupo=descubrir&juego=3`
+
+Las horas, los motivos y las recomendaciones son inventados.
+
+## Cómo trabajar aquí
+
+- Escribe en español la página, los documentos y los mensajes de commit.
+- Usa los términos del glosario y evita los que aparecen como `_Avoid_`.
+- Si una decisión cambia, actualiza su documento en el mismo cambio.
+- Crea un ADR solo si la decisión es difícil de revertir, sorprende sin contexto y descarta alternativas reales. Usa el siguiente número.
+- Pregunta al dueño antes de cambiar algo que ya figure como decidido.
+- Si mueves o añades archivos, actualiza este índice y mantenlo por debajo de 200 líneas.
