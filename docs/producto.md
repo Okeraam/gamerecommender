@@ -1,6 +1,6 @@
 # Producto
 
-Estado: definido, salvo las propuestas por confirmar. Todavía no hay código. Última actualización: 17 de diciembre de 2026.
+Estado: definido, salvo las propuestas por confirmar. Solo están programados los componentes de la interfaz. Última actualización: 17 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 

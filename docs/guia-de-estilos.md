@@ -2,7 +2,7 @@
 
 Estado: cerrada. Última actualización: 17 de diciembre de 2026.
 
-Esta guía es la base para crear los componentes atómicos. Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
+Esta guía es la base de los componentes atómicos, que están en [`src/componentes`](../src/componentes/). Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
 Se puede ver en el prototipo, que no es código de la aplicación:
 
@@ -58,6 +58,17 @@ Se puede ver en el prototipo, que no es código de la aplicación:
 | Sombra | Negro al 60 % | Fondo de campos y flechas sobre una imagen | No aplica |
 | Hueco | `#1A1A1A` | Portada que carga y avisos | No aplica |
 | Rojo | `#FF7A6B` | Solo errores y borrado | 8.2 |
+
+### Estados de los controles
+
+| Control | Cursor | Presionado |
+|---|---|---|
+| Botón principal | `#D9D9D9` | `#BFBFBF` |
+| Botón con borde | Borde blanco | Borde blanco y velo fuerte |
+| Botón de borrado | Fondo rojo y texto negro | `#E0604F` |
+| Botón de texto | Blanco y subrayado | Texto secundario y subrayado |
+| Botón de icono | Velo fuerte | Blanco al 28 % |
+| Campo | Borde blanco al 70 % | No aplica |
 
 ### Portadas
 
@@ -191,7 +202,9 @@ Reglas comunes:
 - Cada estado cambia algo distinto, para que se puedan combinar: el cursor cambia el tono, presionar encoge y el teclado añade el contorno.
 - Si un botón está trabajando, conserva su sitio y cambia su texto. No se puede volver a pulsar.
 - Un error dice qué pasó y cómo seguir, sin culpar ni disculparse.
-- Cada campo tiene su nombre visible encima. El texto de ejemplo no lo sustituye.
+- Cada campo tiene su nombre visible encima. El texto de ejemplo no lo sustituye. El buscador es la excepción: lo explica su icono, y lleva el nombre para lectores de pantalla.
+- Elegir un filtro o una pestaña no mueve lo que tiene al lado, aunque el texto pase a negrita.
+- Mientras una portada carga se ve el hueco gris. Si falla, aparece el nombre del juego.
 
 Con ellos se arman el menú, el carrusel, la cuadrícula, el formulario de **Ajuste**, el menú de la cuenta y la confirmación de borrado.
 

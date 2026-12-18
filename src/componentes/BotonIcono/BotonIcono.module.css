@@ -1,0 +1,14 @@
+.boton {
+  display: inline-grid; place-items: center;
+  width: var(--control); height: var(--control);
+  border: 1px solid transparent; border-radius: var(--radio); background: var(--sombra);
+  transition: background-color var(--m-rapido), color var(--m-rapido);
+}
+@media (hover: hover) { .boton:hover { background: var(--velo-fuerte); } }
+.boton:active { background: var(--velo-presionado); }
+.boton:disabled { background: var(--sombra); color: var(--texto-3); opacity: .6; cursor: default; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton { transition: background-color var(--m-rapido), color var(--m-rapido), scale var(--m-rapido) ease-out; }
+  .boton:active:not(:disabled) { scale: .97; }
+}

@@ -1,0 +1,2 @@
+.cuenta { display: flex; align-items: center; gap: var(--e-12); color: var(--texto-2); font: var(--t-apoyo); }
+.inicial { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--velo-fuerte); color: var(--blanco); font-size: .8125rem; }

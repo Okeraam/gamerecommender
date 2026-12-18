@@ -1,0 +1,39 @@
+/* El color se gana jugando: de gris a color en tres pasos */
+.portada { --viveza: 1; position: relative; display: block; aspect-ratio: 2 / 3; border-radius: var(--radio); overflow: hidden; background: var(--hueco); }
+.portada[data-estado="sin-jugar"] { --viveza: 0; }
+.portada[data-estado="apenas-probado"] { --viveza: .4; }
+.portada::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--borde-tenue); border-radius: inherit; pointer-events: none; }
+.imagen, .respaldo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.imagen { object-fit: cover; filter: grayscale(calc(1 - var(--viveza))) brightness(calc(.72 + .28 * var(--viveza))); transition: filter var(--m-color) ease; }
+
+/* Ocupa el lugar de la imagen si no carga */
+.respaldo { display: grid; place-items: center; padding: var(--e-12); text-align: center; font: var(--t-apoyo); color: var(--texto-claro); overflow-wrap: anywhere; }
+
+/* En la Biblioteca */
+.juego { display: block; border-radius: var(--radio); }
+.juego:focus-visible .portada { --viveza: 1; }
+.titulo { display: block; margin-top: 10px; font: var(--t-apoyo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tiempo { display: block; margin-top: 2px; font: var(--t-dato); color: var(--texto-2); font-variant-numeric: tabular-nums; }
+
+/* En el carrusel */
+.ficha { display: block; width: 116px; border-radius: var(--radio); }
+.ficha .portada { opacity: .62; transition: opacity var(--m-medio); }
+.ficha[aria-current="true"] { width: 148px; }
+.ficha[aria-current="true"] .portada { opacity: 1; box-shadow: 0 0 0 2px var(--negro), 0 0 0 4px var(--blanco); }
+.ficha[aria-current="true"] .portada::after { border-color: transparent; }
+.ficha[aria-current="true"]:focus-visible { outline-offset: 6px; } /* separado del marco de la elegida */
+
+@media (hover: hover) {
+  .juego:hover .portada { --viveza: 1; }
+  .ficha:hover .portada { opacity: 1; }
+}
+@media (max-width: 860px) {
+  .ficha { width: 96px; }
+  .ficha[aria-current="true"] { width: 120px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juego { transition: scale var(--m-medio) var(--curva); }
+  .ficha { transition: width var(--m-medio) var(--curva); }
+  @media (hover: hover) { .juego:hover { scale: 1.05; } }
+  .juego:active { scale: 1.01; }
+}

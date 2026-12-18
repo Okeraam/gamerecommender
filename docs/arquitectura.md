@@ -1,6 +1,6 @@
 # Arquitectura
 
-Diseño propuesto. Todavía no hay código. Última actualización: 17 de diciembre de 2026.
+Diseño propuesto. Solo están programados los componentes de la interfaz. Última actualización: 17 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 

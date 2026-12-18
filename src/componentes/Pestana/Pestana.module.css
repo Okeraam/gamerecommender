@@ -1,0 +1,13 @@
+.pestana { position: relative; display: inline-grid; align-content: center; min-height: 36px; color: var(--texto-claro); transition: color var(--m-rapido); }
+@media (pointer: coarse) { .pestana { min-height: var(--control); } }
+
+/* Reserva el ancho de la negrita, para que la otra pestaña no se mueva al elegir */
+.pestana::before { content: attr(data-texto); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+
+/* La línea solo existe cuando se ve: una transparente aparecería en los modos de alto contraste */
+.pestana[aria-pressed="true"] { color: var(--blanco); font-weight: 600; }
+.pestana[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: 2px solid var(--blanco); }
+@media (hover: hover) {
+  .pestana:hover { color: var(--blanco); }
+  .pestana[aria-pressed="false"]:hover::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: 2px solid var(--borde); }
+}

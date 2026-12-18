@@ -1,0 +1,22 @@
+.filtro {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--e-12);
+  width: 100%; min-height: 40px; padding: 0 var(--e-12); border-radius: var(--radio);
+  color: var(--texto-2); text-align: left;
+  transition: background-color var(--m-rapido), color var(--m-rapido);
+}
+@media (pointer: coarse) { .filtro { min-height: var(--control); } }
+@media (hover: hover) { .filtro:hover { color: var(--blanco); } }
+.filtro[aria-pressed="true"] { background: var(--velo); color: var(--blanco); font-weight: 600; }
+
+/* Reserva el ancho de la negrita, para que nada se mueva al elegir */
+.nombre { display: inline-grid; }
+.nombre::after { content: attr(data-texto); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+
+.total { color: var(--texto-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.filtro[aria-pressed="true"] .total { color: var(--texto-2); }
+
+/* En celular, los filtros quedan en fila sobre la imagen de fondo: ahí los grises no se leen */
+@media (max-width: 860px) {
+  .filtro { width: auto; white-space: nowrap; }
+  .filtro, .filtro .total, .filtro[aria-pressed="true"] .total { color: var(--texto-claro); }
+}

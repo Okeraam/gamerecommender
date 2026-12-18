@@ -1,0 +1,16 @@
+.campo { max-width: var(--ancho-texto); }
+.nombre { display: block; margin-bottom: var(--e-8); font: var(--t-apoyo); color: var(--texto-claro); }
+.fila { display: flex; gap: var(--e-8); }
+.entrada {
+  flex: 1; min-width: 0; height: var(--control); padding: 0 var(--e-12);
+  border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sombra);
+  transition: border-color var(--m-rapido);
+}
+.entrada::placeholder { color: var(--texto-2); opacity: 1; }
+@media (hover: hover) { .entrada:hover { border-color: var(--borde-cursor); } }
+.entrada[aria-invalid="true"] { border-color: var(--rojo); }
+.entrada:disabled { border-color: var(--velo-fuerte); color: var(--texto-3); }
+.entrada:disabled::placeholder { color: var(--texto-3); }
+
+/* El error no va en rojo: sobre una imagen no se leería. El rojo queda en el borde */
+.ayuda { display: flex; align-items: center; gap: var(--e-8); margin-top: var(--e-8); font: var(--t-apoyo); color: var(--texto-claro); }

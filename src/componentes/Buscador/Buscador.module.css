@@ -1,0 +1,10 @@
+.buscador { position: relative; display: flex; align-items: center; color: var(--texto-2); }
+.buscador svg { position: absolute; left: var(--e-12); pointer-events: none; }
+.entrada {
+  width: 260px; height: var(--control); padding: 0 var(--e-12) 0 var(--e-40);
+  border: 1px solid transparent; border-radius: var(--radio); background: var(--velo); color: var(--blanco);
+  transition: background-color var(--m-rapido);
+}
+.entrada::placeholder { color: var(--texto-2); opacity: 1; }
+@media (hover: hover) { .entrada:hover { background: var(--velo-fuerte); } }
+@media (max-width: 860px) { .entrada { width: 100%; } }

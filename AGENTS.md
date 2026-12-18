@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** el producto y el diseño están definidos, y hay un prototipo visual. Todavía no hay código de la aplicación. El siguiente paso son los componentes atómicos.
+**Estado:** el producto y el diseño están definidos, hay un prototipo visual y los componentes atómicos están programados. Faltan las pantallas, la conexión con Steam, la base de datos y la IA. El siguiente paso son las pantallas.
 
 ## Dónde está cada cosa
 
@@ -18,6 +18,9 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [docs/arquitectura.md](docs/arquitectura.md) | Piezas, pasos de una consulta, modelo de datos, riesgos y obligaciones con Steam |
 | [docs/guia-de-estilos.md](docs/guia-de-estilos.md) | Color, letra, espacio, movimiento, componentes y pantallas |
 | [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
+| [src/app/](src/app/) | Páginas, `valores.css` con los valores de diseño y `global.css` |
+| [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
+| [src/juegos/](src/juegos/) | Reglas sobre los juegos, como su estado según lo jugado |
 | [prototipo/](prototipo/) | Muestra visual sin conexión, en HTML, CSS y JavaScript |
 | `notas/` | Investigación y pendientes del dueño. Está fuera de Git, así que puede no existir |
 
@@ -25,7 +28,8 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 
 | Si vas a... | Lee primero |
 |---|---|
-| Crear o cambiar un componente | Guía de estilos y `prototipo/componentes.html` |
+| Crear o cambiar un componente | Guía de estilos, "Código" aquí abajo y la página `/componentes` |
+| Usar Next.js | La guía de esta versión en `node_modules/next/dist/docs/`: cambia respecto a versiones anteriores |
 | Crear o cambiar una pantalla | "Pantallas" en la guía de estilos y "Situaciones especiales" en producto |
 | Trabajar con Steam | Arquitectura, [ADR 0001](docs/adr/0001-solo-steam-en-la-primera-version.md) y [ADR 0002](docs/adr/0002-entrar-con-steam.md) |
 | Trabajar con las recomendaciones o la IA | Arquitectura, [ADR 0003](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md) y [ADR 0004](docs/adr/0004-claude-haiku-como-ia.md) |
@@ -57,9 +61,37 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 - El texto sobre imágenes lleva un velo negro del 66 % como mínimo.
 - Todo se puede usar con teclado y respeta la opción de reducir movimiento.
 
+## Código
+
+| Orden | Para qué |
+|---|---|
+| `npm run dev` | Abrir la página en `http://localhost:3000`. El inicio lleva a `/componentes` mientras no haya pantallas |
+| `npm test` | Pruebas |
+| `npm run lint` | Revisión de código |
+| `npm run tipos` | Revisión de tipos |
+| `npm run build` | Compilar como en producción |
+
+Hace falta Node.js 24.15 o posterior.
+
+| Componente | Nota |
+|---|---|
+| `Boton`, `EnlaceBoton` | `Boton` hace algo en la página; `EnlaceBoton` lleva a otro sitio. Comparten las variantes `principal`, `borde`, `borrado` y `texto` |
+| `BotonIcono` | Exige un `nombre` para lectores de pantalla |
+| `BotonSteam` | Imagen oficial de `public/`, sin procesar |
+| `Campo` | Campo de Ajuste. El botón va en `accion` y el error ocupa el lugar de la ayuda |
+| `Buscador`, `Filtro`, `Pestana` | Solo muestran lo que reciben; quien los usa guarda lo elegido |
+| `PortadaDeBiblioteca`, `PortadaDeCarrusel` | Las dos usan `Portada`, que decide el color y qué hacer si la imagen falla |
+| `Datos`, `Aviso`, `Cuenta`, `Icono` | Los iconos salen de Lucide; para añadir uno, edita la lista de `Icono` |
+
+- Nombres en español, sin acentos ni eñes en archivos y código.
+- Los estilos son CSS Modules y toman sus valores de `valores.css`. No se escriben colores ni medidas sueltas si ya hay un valor.
+- Los componentes no aceptan `className` ni `style`: el espacio alrededor lo pone quien los coloca.
+- El efecto del cursor va dentro de `@media (hover: hover)`, para que no se quede pegado en celular. Lo que se mueve, dentro de `prefers-reduced-motion: no-preference`.
+- Un componente nuevo se añade también a `/componentes`.
+
 ## Prototipo
 
-Se abre con doble clic en `prototipo/index.html`. No tiene dependencias ni compilación. Es una referencia visual: sirve para copiar medidas y comportamiento, no para reutilizar su código tal cual.
+Se abre con doble clic en `prototipo/index.html`. No tiene dependencias ni compilación. Es la referencia visual de las pantallas, no código para reutilizar. Para los componentes manda `src/componentes/`.
 
 | Archivo | Contenido |
 |---|---|
@@ -91,3 +123,11 @@ Las horas, los motivos y las recomendaciones son inventados.
 - Crea un ADR solo si la decisión es difícil de revertir, sorprende sin contexto y descarta alternativas reales. Usa el siguiente número.
 - Pregunta al dueño antes de cambiar algo que ya figure como decidido.
 - Si mueves o añades archivos, actualiza este índice y mantenlo por debajo de 200 líneas.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

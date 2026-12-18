@@ -2,7 +2,7 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** diseño definido y prototipo visual listo. La aplicación todavía no está programada.
+**Estado:** diseño definido, prototipo visual listo y componentes de la interfaz programados. Faltan las pantallas, la conexión con Steam y la IA.
 
 ## Ver el prototipo
 
@@ -10,6 +10,17 @@ Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, un
 2. Abre `prototipo/index.html` en tu navegador.
 
 No hay que instalar nada. El prototipo no se conecta a Steam ni a ninguna IA: las horas, los motivos y las recomendaciones son de ejemplo. En `prototipo/componentes.html` están las piezas de la interfaz con todos sus estados.
+
+## Ver los componentes programados
+
+Necesitas Node.js 24.15 o posterior.
+
+```
+npm install
+npm run dev
+```
+
+Después abre `http://localhost:3000`. Están hechos con Next.js, React y TypeScript.
 
 ## Documentos
 

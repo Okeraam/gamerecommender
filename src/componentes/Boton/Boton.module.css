@@ -1,0 +1,39 @@
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-8);
+  min-height: var(--control); padding: 0 var(--e-20);
+  border: 1px solid transparent; border-radius: var(--radio);
+  font: var(--t-base); white-space: nowrap;
+  transition: background-color var(--m-rapido), color var(--m-rapido), border-color var(--m-rapido);
+}
+
+.principal { background: var(--blanco); color: var(--negro); font-weight: 600; }
+.borde { border-color: var(--borde); background: var(--sombra); font-weight: 500; }
+.borrado { border-color: var(--rojo); background: var(--negro); color: var(--rojo); font-weight: 500; }
+.texto { padding: 0 var(--e-12); color: var(--texto-claro); text-underline-offset: 4px; }
+
+@media (hover: hover) {
+  .principal:hover { background: var(--blanco-cursor); }
+  .borde:hover { border-color: var(--blanco); }
+  .borrado:hover { background: var(--rojo); color: var(--negro); }
+  .texto:hover { color: var(--blanco); text-decoration: underline; }
+}
+
+.principal:active { background: var(--blanco-presionado); }
+.borde:active { border-color: var(--blanco); background: var(--velo-fuerte); }
+.borrado:active { border-color: var(--rojo-presionado); background: var(--rojo-presionado); color: var(--negro); }
+.texto:active { color: var(--texto-2); text-decoration: underline; }
+
+.boton:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+.boton:disabled { color: var(--texto-3); text-decoration: none; }
+.principal:is(:disabled, [aria-disabled="true"]) { background: var(--velo-fuerte); }
+.principal[aria-disabled="true"] { color: var(--blanco); }
+.borde:disabled, .borrado:disabled { border-color: var(--velo-fuerte); background: var(--sombra); }
+
+.giro { width: 18px; height: 18px; border: 2px solid rgb(255 255 255 / .3); border-top-color: var(--blanco); border-radius: 50%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .boton { transition: background-color var(--m-rapido), color var(--m-rapido), border-color var(--m-rapido), scale var(--m-rapido) ease-out; }
+  .boton:active:not(:disabled, [aria-disabled="true"]) { scale: .97; }
+  .giro { animation: girar 900ms linear infinite; }
+}
+@keyframes girar { to { rotate: 1turn; } }

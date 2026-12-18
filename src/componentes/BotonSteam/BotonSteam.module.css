@@ -1,0 +1,4 @@
+/* La imagen es la oficial: no se recorta, recolorea ni estira. El enlace mide más para que sea fácil de pulsar */
+.enlace { display: inline-flex; align-items: center; min-height: var(--control); border-radius: var(--radio); }
+.imagen { display: block; border-radius: 4px; transition: box-shadow var(--m-rapido); }
+@media (hover: hover) { .enlace:hover .imagen { box-shadow: 0 0 0 1px var(--blanco); } }

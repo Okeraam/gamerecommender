@@ -1,0 +1,4 @@
+.aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-8) var(--e-12); padding: var(--e-12) var(--e-16); border-radius: var(--radio); background: var(--hueco); }
+/* El icono va siempre junto al texto; si no hay sitio, el botón baja a la línea siguiente */
+.mensaje { flex: 1 1 240px; display: flex; align-items: center; gap: var(--e-12); }
+.bloquea svg { color: var(--rojo); }
