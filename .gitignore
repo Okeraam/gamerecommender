@@ -2,6 +2,20 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+
+# Copias de datos y capturas de red, que guardan cookies y datos de personas
+*.dump
+*.bak
+*.sql.gz
+*.har
+supabase/.temp/
+supabase/.branches/
 
 # Notas internas: costos, investigación y pendientes del dueño
 notas/
@@ -17,6 +31,7 @@ dist/
 .vercel/
 next-env.d.ts
 *.tsbuildinfo
+.eslintcache
 
 # Pruebas y registros
 coverage/
@@ -34,3 +49,5 @@ deska.canvas.json
 .DS_Store
 Thumbs.db
 desktop.ini
+*.swp
+*.tmp

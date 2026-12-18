@@ -1,0 +1,3 @@
+.pagina { display: grid; align-content: center; justify-items: start; gap: var(--e-24); min-height: 100svh; max-width: var(--ancho-texto); margin: 0 auto; padding: var(--e-32) var(--e-20); }
+.pagina h1 { font: var(--t-juego); letter-spacing: -.02em; }
+.nota { font: var(--t-apoyo); color: var(--texto-2); }

@@ -2,7 +2,7 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** diseño definido, prototipo visual listo y componentes de la interfaz programados. Faltan las pantallas, la conexión con Steam y la IA.
+**Estado:** ya se puede entrar con Steam y ver la biblioteca completa, en una página provisional. Faltan las pantallas definitivas, la base de datos y la IA.
 
 ## Ver el prototipo
 
@@ -11,16 +11,21 @@ Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, un
 
 No hay que instalar nada. El prototipo no se conecta a Steam ni a ninguna IA: las horas, los motivos y las recomendaciones son de ejemplo. En `prototipo/componentes.html` están las piezas de la interfaz con todos sus estados.
 
-## Ver los componentes programados
+## Abrir la página en tu computadora
 
-Necesitas Node.js 24.15 o posterior.
+Necesitas Node.js 24.15 o posterior y una [API key de Steam](https://steamcommunity.com/dev/apikey).
 
-```
-npm install
-npm run dev
-```
+1. Copia `.env.example` como `.env.local` y rellena los tres primeros valores. El archivo explica cada uno; los de la base de datos todavía no se usan.
+2. Ejecuta:
 
-Después abre `http://localhost:3000`. Están hechos con Next.js, React y TypeScript.
+   ```
+   npm install
+   npm run dev
+   ```
+
+3. Abre `http://localhost:3000` y entra con Steam. Para ver tus juegos, tu perfil y los detalles de los juegos deben ser públicos en Steam.
+
+Los componentes de la interfaz están en `http://localhost:3000/componentes`. Todo está hecho con Next.js, React y TypeScript.
 
 ## Documentos
 

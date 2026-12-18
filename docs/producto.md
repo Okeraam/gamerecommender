@@ -1,6 +1,6 @@
 # Producto
 
-Estado: definido, salvo las propuestas por confirmar. Solo están programados los componentes de la interfaz. Última actualización: 17 de diciembre de 2026.
+Estado: definido, salvo las propuestas por confirmar. Están programados los componentes de la interfaz, la entrada con Steam y la lectura de la **Biblioteca**. Última actualización: 17 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -57,7 +57,7 @@ Una página donde un **Jugador** entra con Steam, ve su **Biblioteca** y, si qui
 | Costo de la IA | Lo paga el dueño |
 | Límites de uso | 5 **Consultas** al día por **Jugador** y un tope de 10 USD al mes |
 | Datos guardados | Últimas **Recomendaciones** y **Descartados** |
-| Tecnología | Next.js con TypeScript en Vercel |
+| Tecnología | Next.js con TypeScript en Vercel, y Supabase como base de datos |
 
 ## Propuestas por confirmar
 

@@ -1,0 +1,9 @@
+.pagina { max-width: 1440px; margin: 0 auto; padding: var(--e-24) var(--e-48) var(--e-96); }
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-16); }
+.titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-4) var(--e-16); margin: var(--aire-bloque) 0 var(--e-24); color: var(--texto-2); }
+.titulo h1 { font: var(--t-seccion); letter-spacing: -.012em; color: var(--blanco); }
+/* Alinea el texto del botón, no su relleno, con lo que tiene al lado */
+.accion { margin-inline: calc(-1 * var(--e-12)); }
+.aviso { display: grid; justify-items: start; gap: var(--e-16); max-width: var(--ancho-texto); margin-bottom: var(--e-24); }
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--portada), 1fr)); gap: var(--aire-fila) var(--aire-columna); }
+@media (max-width: 860px) { .pagina { padding: var(--e-16) var(--e-20) var(--e-72); } }

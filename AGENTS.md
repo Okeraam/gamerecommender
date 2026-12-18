@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** el producto y el diseño están definidos, hay un prototipo visual y los componentes atómicos están programados. Faltan las pantallas, la conexión con Steam, la base de datos y la IA. El siguiente paso son las pantallas.
+**Estado:** el producto y el diseño están definidos, hay un prototipo visual y los componentes atómicos están programados. También funcionan la entrada con Steam y la lectura de la **Biblioteca**. Faltan, en este orden, las pantallas definitivas, la base de datos y la IA. Las páginas `/` y `/biblioteca` son provisionales.
 
 ## Dónde está cada cosa
 
@@ -18,9 +18,12 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [docs/arquitectura.md](docs/arquitectura.md) | Piezas, pasos de una consulta, modelo de datos, riesgos y obligaciones con Steam |
 | [docs/guia-de-estilos.md](docs/guia-de-estilos.md) | Color, letra, espacio, movimiento, componentes y pantallas |
 | [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
-| [src/app/](src/app/) | Páginas, `valores.css` con los valores de diseño y `global.css` |
+| [src/app/](src/app/) | Páginas, rutas de entrada (`entrar/`), `valores.css` con los valores de diseño y `global.css` |
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos, como su estado según lo jugado |
+| [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts` y `copia.ts`, que la guarda 24 horas |
+| [src/sesion/](src/sesion/) | Cookie de sesión y dirección pública de la página |
+| [.env.example](.env.example) | Claves y configuración que necesita el servidor |
 | [prototipo/](prototipo/) | Muestra visual sin conexión, en HTML, CSS y JavaScript |
 | `notas/` | Investigación y pendientes del dueño. Está fuera de Git, así que puede no existir |
 
@@ -39,7 +42,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 ## Tecnología decidida
 
 - Next.js con TypeScript, en Vercel.
-- Postgres en Neon, como propuesta.
+- Postgres en Supabase, solo desde el servidor. Se añade después de las pantallas.
 - Claude Haiku 5.5 (`claude-haiku-5-5`) para las recomendaciones.
 - Datos, portadas y precios de Steam.
 
@@ -65,13 +68,13 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 
 | Orden | Para qué |
 |---|---|
-| `npm run dev` | Abrir la página en `http://localhost:3000`. El inicio lleva a `/componentes` mientras no haya pantallas |
+| `npm run dev` | Abrir la página en `http://localhost:3000`. Los componentes están en `/componentes` |
 | `npm test` | Pruebas |
 | `npm run lint` | Revisión de código |
 | `npm run tipos` | Revisión de tipos |
 | `npm run build` | Compilar como en producción |
 
-Hace falta Node.js 24.15 o posterior.
+Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env.example`. Sin `STEAM_API_KEY` se puede entrar, pero no ver la **Biblioteca**.
 
 | Componente | Nota |
 |---|---|
@@ -88,6 +91,9 @@ Hace falta Node.js 24.15 o posterior.
 - Los componentes no aceptan `className` ni `style`: el espacio alrededor lo pone quien los coloca.
 - El efecto del cursor va dentro de `@media (hover: hover)`, para que no se quede pegado en celular. Lo que se mueve, dentro de `prefers-reduced-motion: no-preference`.
 - Un componente nuevo se añade también a `/componentes`.
+- Lo que solo debe existir en el servidor empieza con `import "server-only"`, y sus pruebas, con `// @vitest-environment node`.
+- Antes de leer la hora o un valor al azar en un componente de servidor, llama a `await io()`.
+- Las funciones que leen Steam devuelven lo que pasó (`lista`, `vacia`, `privada`, `sin-respuesta`). Solo lanzan un error si el fallo es nuestro, como una clave que no vale.
 
 ## Prototipo
 
