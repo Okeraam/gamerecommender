@@ -1,6 +1,6 @@
 # Arquitectura
 
-Están programados los componentes de la interfaz, la entrada con Steam y la lectura de la **Biblioteca**. El resto es diseño propuesto. Última actualización: 17 de diciembre de 2026.
+Están programadas las pantallas, la entrada con Steam y la lectura de la **Biblioteca**. La base de datos y la IA son diseño propuesto. Última actualización: 17 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -74,7 +74,7 @@ Nunca recibe el nombre ni el SteamID. El **Ajuste** se trata como un dato y no c
 
 ## Base de datos
 
-Se usa Supabase, y se añade después de las pantallas.
+Se usa Supabase. Todavía no tiene tablas.
 
 - Solo el servidor se conecta, directamente a Postgres. El navegador no usa Supabase, así que no hacen falta sus API keys.
 - La sesión sigue siendo la propia, con Steam. No se usa Supabase Auth.

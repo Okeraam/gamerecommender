@@ -1,11 +1,12 @@
 import "server-only";
+import { IMAGENES, paginaEnSteam, portadaHabitual, type Imagen } from "@/juegos/imagenes";
 
 export type Juego = {
   id: number;
   nombre: string;
   minutos: number;
   enlace: string;
-  imagen: { normal: string; grande?: string };
+  imagen: Imagen;
 };
 
 export type Biblioteca =
@@ -25,7 +26,6 @@ type Ficha = {
 };
 
 const API = "https://api.steampowered.com";
-const IMAGENES = "https://shared.akamai.steamstatic.com/store_item_assets/";
 /** Steam rechaza la petición si se piden 400 de golpe. */
 const FICHAS_POR_PETICION = 200;
 const PETICIONES_A_LA_VEZ = 5;
@@ -100,12 +100,9 @@ async function reunirFichas(ids: number[]) {
   return { fichas, completa };
 }
 
-function portada(id: number, ficha?: Ficha): Juego["imagen"] {
+function portada(id: number, ficha?: Ficha): Imagen {
   const { asset_url_format: formato, library_capsule: normal, library_capsule_2x: grande } = ficha?.assets ?? {};
-  if (!formato || !normal) {
-    const carpeta = `${IMAGENES}steam/apps/${id}`;
-    return { normal: `${carpeta}/library_600x900.jpg`, grande: `${carpeta}/library_600x900_2x.jpg` };
-  }
+  if (!formato || !normal) return portadaHabitual(id);
   const direccion = (archivo: string) => IMAGENES + formato.replace("${FILENAME}", archivo);
   return { normal: direccion(normal), ...(grande && { grande: direccion(grande) }) };
 }
@@ -138,7 +135,7 @@ export async function leerBiblioteca(steamId: string): Promise<Biblioteca> {
         id: appid,
         nombre: name?.trim() || ficha?.name || `Juego ${appid}`,
         minutos: playtime_forever ?? 0,
-        enlace: `https://store.steampowered.com/app/${appid}`,
+        enlace: paginaEnSteam(appid),
         imagen: portada(appid, ficha),
       };
     });

@@ -2,7 +2,7 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** ya se puede entrar con Steam y ver la biblioteca completa, en una página provisional. Faltan las pantallas definitivas, la base de datos y la IA.
+**Estado:** ya se puede entrar con Steam y ver, buscar y filtrar la biblioteca. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Faltan la base de datos y la IA, así que con tu cuenta todavía no aparecen recomendaciones.
 
 ## Ver el prototipo
 
@@ -25,7 +25,7 @@ Necesitas Node.js 24.15 o posterior y una [API key de Steam](https://steamcommun
 
 3. Abre `http://localhost:3000` y entra con Steam. Para ver tus juegos, tu perfil y los detalles de los juegos deben ser públicos en Steam.
 
-Los componentes de la interfaz están en `http://localhost:3000/componentes`. Todo está hecho con Next.js, React y TypeScript.
+El ejemplo está en `http://localhost:3000/ejemplo` y los componentes de la interfaz, en `http://localhost:3000/componentes`. Todo está hecho con Next.js, React y TypeScript.
 
 ## Documentos
 

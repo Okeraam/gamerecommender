@@ -90,10 +90,10 @@ El fondo siempre debe verse nítido. Para elegir la imagen:
 2. Si no, la panorámica normal, sin reducirla ni bajarle la calidad.
 3. Si tampoco existe, la portada ampliada y desenfocada. Es el único caso en que el desenfoque es a propósito.
 
-- Se carga en dos pasos: primero una versión ligera y enseguida la nítida. Así el cambio de juego no espera a la descarga.
+- Se carga en dos pasos: primero la portada, que el carrusel ya descargó, ampliada y desenfocada; enseguida, encima, la panorámica nítida. Así el cambio de juego no espera a la descarga.
 - La imagen del siguiente juego del carrusel se prepara por adelantado.
 - En computadora, la imagen que queda a la vista nunca mide menos de 1920 px de ancho.
-- En las pruebas, el formato AVIF dejó las de 3840 px en unos 175 KB de media.
+- La página usa las imágenes de Steam tal como las da. En celular basta la de 1920 px. El prototipo lleva copias en formato AVIF, de unos 175 KB de media.
 
 ### Texto sobre imágenes
 
@@ -169,7 +169,7 @@ La primera versión necesita nueve: buscar, anterior, siguiente, cerrar, actuali
 La curva es `cubic-bezier(.2, .7, .2, 1)`: arranca rápido y frena suave.
 
 - **Espera:** mientras la IA elige, la imagen de fondo se apaga y las portadas de la **Biblioteca** pasan en gris. Al llegar la respuesta, frenan sobre las elegidas, que recuperan el color. Se mueven 5 segundos como máximo; si la IA tarda más, quedan quietas. Se cargan antes de moverse, para que no arranquen a tirones.
-- **Biblioteca:** la portada crece un 5 % y recupera el color.
+- **Biblioteca:** la portada crece un 5 % y recupera el color. Filtrar no se anima; si la **Biblioteca** no está a la vista, la página va a su inicio, para que se note el cambio.
 - **Carrusel:** la portada elegida crece y el texto entra desde el lado hacia el que se avanza.
 - **Imagen de fondo:** aparece fundiéndose, mientras se aleja un 6 %.
 - **Botones:** se encogen un 3 % al presionarlos.
@@ -229,7 +229,13 @@ Es la **Demo**. Se ve igual que la página con sesión, pero avisa de que la **B
 
 ### Con sesión
 
-El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca**, en ese orden. Al volver, se muestran las últimas **Recomendaciones**.
+El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca**, en ese orden. Al volver, se muestran las últimas **Recomendaciones**. Mientras no exista la IA, solo están el menú y la **Biblioteca**.
+
+Bajo el título de la **Biblioteca** va cuándo se leyó, con "Actualizar" al lado. En el menú, junto a la cuenta, el icono de salir.
+
+### Página que no existe
+
+Lo dice en una frase y ofrece volver al inicio.
 
 ## Referencias
 
@@ -255,5 +261,5 @@ Muestra propia de 300 juegos, de los más conocidos a los menos conocidos:
 |---|---|---|---|
 | Portada vertical | 300 × 450 y 600 × 900 | 300 de 300 | **Biblioteca** y carrusel |
 | Panorámica grande | 3840 × 1240 | 262 de 300, en otra muestra | Fondo del juego destacado |
-| Panorámica | 1920 × 620 | 291 de 300 | Versión ligera, y fondo cuando no existe la grande |
+| Panorámica | 1920 × 620 | 291 de 300 | Fondo en celular, y en computadora cuando no existe la grande |
 | Cabecera horizontal | Sin medir | 300 de 300 | Sin uso previsto |

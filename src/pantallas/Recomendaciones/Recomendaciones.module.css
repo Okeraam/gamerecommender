@@ -1,0 +1,38 @@
+.zona { margin-top: var(--aire-bloque); }
+.pestanas { display: flex; gap: var(--e-24); }
+/* Alto mínimo para que el carrusel no salte al cambiar de juego */
+.destacado { min-height: 268px; max-width: var(--ancho-texto); margin-top: var(--e-28); }
+.nombre { font: var(--t-juego); letter-spacing: -.012em; text-wrap: balance; }
+.motivo { max-width: 54ch; margin-top: var(--e-16); font: var(--t-motivo); color: var(--texto-claro); text-wrap: pretty; }
+.datos { margin-top: var(--e-16); }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-8); margin-top: var(--e-24); }
+
+.carrusel { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-24); min-height: 222px; margin-top: var(--e-32); }
+/* El margen negativo deja sitio al marco de la elegida, que si no quedaría recortado */
+.tira, .desfile { min-width: 0; height: 234px; margin: -6px; padding: 6px; }
+.tira { display: flex; align-items: flex-end; gap: var(--e-16); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; touch-action: manipulation; }
+.tira > li { flex: none; scroll-snap-align: start; scroll-margin-left: 6px; }
+.flechas { display: flex; gap: var(--e-8); touch-action: manipulation; }
+
+.desfile { display: flex; flex: 1; align-items: flex-end; overflow: hidden; }
+.fila { display: flex; gap: var(--e-16); }
+.pasa { flex: none; width: 116px; opacity: .62; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tira { scroll-behavior: smooth; }
+  /* El texto entra desde el lado hacia el que se avanza */
+  .texto[data-lado="despues"] { --desde: 20px; }
+  .texto[data-lado="antes"] { --desde: -20px; }
+  .texto[data-lado] > * { animation: entrar 360ms var(--curva) backwards; }
+  .texto[data-lado] > :nth-child(2) { animation-delay: 45ms; }
+  .texto[data-lado] > :nth-child(3) { animation-delay: 90ms; }
+}
+@keyframes entrar { from { opacity: 0; translate: var(--desde) 0; } }
+
+@media (max-width: 860px) {
+  .destacado { min-height: 300px; }
+  .carrusel { min-height: 180px; }
+  .tira, .desfile { height: 192px; }
+  .pasa { width: 96px; }
+  .flechas { display: none; }
+}

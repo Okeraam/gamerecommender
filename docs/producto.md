@@ -1,6 +1,6 @@
 # Producto
 
-Estado: definido, salvo las propuestas por confirmar. Están programados los componentes de la interfaz, la entrada con Steam y la lectura de la **Biblioteca**. Última actualización: 17 de diciembre de 2026.
+Estado: definido, salvo las propuestas por confirmar. Están programadas las pantallas, la entrada con Steam, la **Biblioteca** y la **Demo**. Faltan la base de datos y la IA. Última actualización: 17 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 

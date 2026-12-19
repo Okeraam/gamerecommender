@@ -1,11 +1,12 @@
 import { estadoDeJuego, textoDeTiempo } from "@/juegos/estado";
-import { Portada, type ImagenDePortada } from "./Portada";
+import type { Imagen } from "@/juegos/imagenes";
+import { Portada } from "./Portada";
 import estilos from "./Portada.module.css";
 
 type Props = {
   nombre: string;
   minutos: number;
-  imagen: ImagenDePortada;
+  imagen: Imagen;
   /** Página del juego en Steam. */
   enlace: string;
   inmediata?: boolean;

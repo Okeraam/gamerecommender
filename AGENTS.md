@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** el producto y el diseño están definidos, hay un prototipo visual y los componentes atómicos están programados. También funcionan la entrada con Steam y la lectura de la **Biblioteca**. Faltan, en este orden, las pantallas definitivas, la base de datos y la IA. Las páginas `/` y `/biblioteca` son provisionales.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). Faltan, en este orden, la base de datos y la IA. Hasta que exista la IA, las **Recomendaciones** solo aparecen en la **Demo**; con sesión no se ofrece nada que todavía no funcione.
 
 ## Dónde está cada cosa
 
@@ -20,7 +20,8 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
 | [src/app/](src/app/) | Páginas, rutas de entrada (`entrar/`), `valores.css` con los valores de diseño y `global.css` |
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
-| [src/juegos/](src/juegos/) | Reglas sobre los juegos, como su estado según lo jugado |
+| [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
+| [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
 | [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts` y `copia.ts`, que la guarda 24 horas |
 | [src/sesion/](src/sesion/) | Cookie de sesión y dirección pública de la página |
 | [.env.example](.env.example) | Claves y configuración que necesita el servidor |
@@ -42,7 +43,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 ## Tecnología decidida
 
 - Next.js con TypeScript, en Vercel.
-- Postgres en Supabase, solo desde el servidor. Se añade después de las pantallas.
+- Postgres en Supabase, solo desde el servidor. Todavía no tiene tablas.
 - Claude Haiku 5.5 (`claude-haiku-5-5`) para las recomendaciones.
 - Datos, portadas y precios de Steam.
 
@@ -92,6 +93,8 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 - El efecto del cursor va dentro de `@media (hover: hover)`, para que no se quede pegado en celular. Lo que se mueve, dentro de `prefers-reduced-motion: no-preference`.
 - Un componente nuevo se añade también a `/componentes`.
 - Lo que solo debe existir en el servidor empieza con `import "server-only"`, y sus pruebas, con `// @vitest-environment node`.
+- `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos; la IA se conectará igual.
+- La cuadrícula oculta los juegos que no coinciden en vez de quitarlos, y no dibuja los que están fuera de la vista. Si la cambias, compruébala con más de mil juegos.
 - Antes de leer la hora o un valor al azar en un componente de servidor, llama a `await io()`.
 - Las funciones que leen Steam devuelven lo que pasó (`lista`, `vacia`, `privada`, `sin-respuesta`). Solo lanzan un error si el fallo es nuestro, como una clave que no vale.
 

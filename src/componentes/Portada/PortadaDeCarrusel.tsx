@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react";
-import { Portada, type ImagenDePortada } from "./Portada";
+import type { Imagen } from "@/juegos/imagenes";
+import { Portada } from "./Portada";
 import estilos from "./Portada.module.css";
 
 type Props = Omit<ComponentProps<"button">, "className" | "style" | "type" | "children" | "aria-label" | "aria-current"> & {
   nombre: string;
-  imagen: ImagenDePortada;
+  imagen: Imagen;
   posicion: number;
   total: number;
   elegida: boolean;

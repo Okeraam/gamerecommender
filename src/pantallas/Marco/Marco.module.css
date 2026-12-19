@@ -1,0 +1,16 @@
+/* La imagen de las recomendaciones se coloca respecto a esta caja, detrás de todo */
+.pagina { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--menu) minmax(0, 1fr); min-height: 100svh; }
+.menu { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: 100svh; overflow-y: auto; padding: var(--e-32) var(--e-12) var(--e-28) var(--e-24); }
+.marca { margin: 0 0 var(--e-40) var(--e-12); border-radius: var(--radio); font: 500 1.0625rem/1.5rem var(--letra); letter-spacing: -.01em; }
+.pie { margin: auto 0 0 var(--e-12); }
+.contenido { min-width: 0; padding: var(--e-28) var(--e-48) var(--e-96) var(--e-28); }
+
+@media (max-width: 860px) {
+  .pagina { display: block; }
+  .menu { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-16); height: auto; overflow: visible; padding: var(--e-20) var(--e-20) 0; }
+  .marca { margin: 0; justify-self: start; }
+  .pie { margin: 0; }
+  .filtros { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+  .ancho { grid-column: 1 / -1; grid-row: 3; }
+  .contenido { padding: var(--e-20) var(--e-20) var(--e-72); }
+}

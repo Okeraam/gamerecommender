@@ -14,6 +14,7 @@ import { Icono, type NombreDeIcono } from "@/componentes/Icono/Icono";
 import { Pestana } from "@/componentes/Pestana/Pestana";
 import { PortadaDeBiblioteca } from "@/componentes/Portada/PortadaDeBiblioteca";
 import { PortadaDeCarrusel } from "@/componentes/Portada/PortadaDeCarrusel";
+import { paginaEnSteam, portadaHabitual } from "@/juegos/imagenes";
 import estilos from "./componentes.module.css";
 
 export const metadata: Metadata = { title: "Componentes", robots: { index: false } };
@@ -21,13 +22,7 @@ export const metadata: Metadata = { title: "Componentes", robots: { index: false
 const ICONOS: NombreDeIcono[] = ["buscar", "anterior", "siguiente", "cerrar", "actualizar", "borrar", "informar", "error", "salir"];
 const AJUSTE = { nombre: "¿Qué te gustaría jugar?", placeholder: "Algo corto para hoy", ayuda: "Te quedan 4 consultas hoy." };
 
-const deSteam = (id: number) => {
-  const carpeta = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}`;
-  return {
-    imagen: { normal: `${carpeta}/library_600x900.jpg`, grande: `${carpeta}/library_600x900_2x.jpg` },
-    enlace: `https://store.steampowered.com/app/${id}`,
-  };
-};
+const deSteam = (id: number) => ({ imagen: portadaHabitual(id), enlace: paginaEnSteam(id) });
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return <section className={estilos.seccion}><h2>{titulo}</h2>{children}</section>;

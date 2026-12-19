@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import type { EstadoDeJuego } from "@/juegos/estado";
+import type { Imagen } from "@/juegos/imagenes";
 import estilos from "./Portada.module.css";
-
-/** Steam ofrece cada portada en 300 × 450 y 600 × 900. */
-export type ImagenDePortada = { normal: string; grande?: string };
 
 type Props = {
   nombre: string;
-  imagen: ImagenDePortada;
+  /** Steam ofrece cada portada en 300 × 450 y 600 × 900. */
+  imagen: Imagen;
   /** Decide cuánto color tiene. Un juego que no está en la Biblioteca va a todo color. */
   estado?: EstadoDeJuego;
   /** Ancho con que se muestra, en el formato del atributo `sizes`. */

@@ -1,0 +1,22 @@
+.filtros { display: grid; gap: 2px; }
+.biblioteca { scroll-margin-top: var(--e-28); }
+.debajo { margin-top: var(--aire-seccion); }
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-12) var(--e-24); margin-bottom: var(--e-24); }
+.titulo { font: var(--t-seccion); letter-spacing: -.012em; }
+.total { margin-left: var(--e-4); color: var(--texto-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.detalle { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e-4); min-height: var(--control); font: var(--t-apoyo); color: var(--texto-2); }
+.aviso { max-width: var(--ancho-texto); margin-bottom: var(--e-24); }
+.vacio { color: var(--texto-2); }
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--portada), 1fr)); gap: var(--aire-fila) var(--aire-columna); }
+/* Las portadas fuera de la vista no se dibujan: así filtrar es inmediato aunque haya mil. El alto es aproximado hasta que se ven */
+.cuadricula > li:nth-child(n + 25) { content-visibility: auto; contain-intrinsic-height: auto 310px; overflow-clip-margin: var(--e-16); }
+/* No dibujar lo de fuera también recorta: aquí se quita para que quepan el contorno y el aumento */
+.cuadricula > li:is(:hover, :focus-within) { content-visibility: visible; }
+/* El alto de abajo reserva el nombre y las horas, para que nada salte al llegar los juegos */
+.hueco { aspect-ratio: 2 / 3; margin-bottom: 50px; border-radius: var(--radio); background: var(--hueco); }
+
+@media (max-width: 860px) {
+  .filtros { display: flex; margin: 0 calc(-1 * var(--e-20)); padding: var(--e-4) var(--e-20); overflow-x: auto; scrollbar-width: none; }
+  .cabecera > search { width: 100%; }
+  .cuadricula > li:nth-child(n + 25) { contain-intrinsic-height: auto 215px; }
+}

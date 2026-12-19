@@ -11,7 +11,7 @@ export function Cuenta({ nombre, soloInicial = false }: Props) {
   return (
     <p className={estilos.cuenta}>
       <span className={estilos.inicial} aria-hidden="true">{inicial.toLocaleUpperCase("es")}</span>
-      <span className={soloInicial ? "oculto" : undefined}>{nombre}</span>
+      <span className={soloInicial ? "oculto" : estilos.nombre}>{nombre}</span>
     </p>
   );
 }
