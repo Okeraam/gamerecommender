@@ -12,4 +12,6 @@ test("dice hace cuánto se leyó la Biblioteca", () => {
   expect(textoDeLectura(0, HORA - 1)).toBe("Actualizada hace menos de una hora");
   expect(textoDeLectura(0, HORA)).toBe("Actualizada hace 1 hora");
   expect(textoDeLectura(0, 23.9 * HORA)).toBe("Actualizada hace 23 horas");
+  expect(textoDeLectura(0, 47 * HORA)).toBe("Actualizada hace 47 horas");
+  expect(textoDeLectura(0, 71 * HORA)).toBe("Actualizada hace 2 días");
 });

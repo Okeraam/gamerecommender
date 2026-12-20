@@ -43,11 +43,12 @@ function Acciones({ children }: { children: ReactNode }) {
 
 async function Entrada({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   if (await leerSesion()) return <Acciones><EnlaceBoton href="/biblioteca">Ver mi biblioteca</EnlaceBoton></Acciones>;
-  const { entrada } = await searchParams;
+  const { entrada, datos } = await searchParams;
   const fallo = typeof entrada === "string" ? FALLOS[entrada] : undefined;
   return (
     <>
       {fallo && <div className={estilos.aviso}><Aviso tipo="bloquea">{fallo}</Aviso></div>}
+      {datos === "borrados" && <div className={estilos.aviso}><Aviso tipo="informa">Tus datos se borraron y tu sesión está cerrada.</Aviso></div>}
       <Acciones><BotonSteam href="/entrar" /></Acciones>
     </>
   );

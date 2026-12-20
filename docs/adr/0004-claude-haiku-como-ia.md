@@ -1,5 +1,7 @@
 # Claude Haiku 5.5 como IA del recomendador
 
+**Estado:** reemplazado por el [ADR 0005](0005-cloudflare-workers-ai-para-la-muestra.md).
+
 El recomendador usa Claude Haiku 5.5. Gemini salía gratis con los créditos de Google AI Pro, pero sus términos prohíben usarlo en sitios a los que probablemente entren menores de 18 años, y esta página trata de videojuegos y está abierta al público. Preferimos pagar alrededor de 1 USD por cada 300 consultas a limitar la página a adultos.
 
 ## Considered Options

@@ -1,6 +1,6 @@
 # Producto
 
-Estado: definido, salvo las propuestas por confirmar. Están programadas las pantallas, la entrada con Steam, la **Biblioteca** y la **Demo**. Faltan la base de datos y la IA. Última actualización: 17 de diciembre de 2026.
+Estado: definido, salvo las propuestas por confirmar. Están programadas las pantallas, la entrada con Steam, la **Biblioteca**, la **Demo** y el borrado de datos. Falta la IA. Última actualización: 18 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -38,7 +38,7 @@ Una página donde un **Jugador** entra con Steam, ve su **Biblioteca** y, si qui
 | Menos de 5 buenas opciones en una sección | Muestra las que haya, sin rellenar |
 | Límite diario del Jugador alcanzado | Indica cuándo podrá volver a pedir |
 | La IA rechaza el **Ajuste** | Invita a escribirlo de otra forma, sin gastar una consulta del límite diario |
-| Tope mensual alcanzado, o la IA no responde | Pausa las recomendaciones; la **Biblioteca** y las últimas recomendaciones siguen disponibles |
+| Parte gratuita del día agotada, o la IA no responde | Pausa las recomendaciones; la **Biblioteca** y las últimas recomendaciones siguen disponibles |
 | Steam no responde | Muestra la última copia de la **Biblioteca**, con su fecha |
 
 ## Decisiones tomadas
@@ -53,9 +53,9 @@ Una página donde un **Jugador** entra con Steam, ve su **Biblioteca** y, si qui
 | Nombre | Game Recommender, por ahora |
 | Presentación | **Biblioteca** en una cuadrícula larga. **Recomendaciones** en carrusel, en dos secciones separadas |
 | Juegos nuevos | La página busca **Candidatos** y la IA elige ([ADR 0003](adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md)) |
-| IA | Claude Haiku 5.5 ([ADR 0004](adr/0004-claude-haiku-como-ia.md)) |
-| Costo de la IA | Lo paga el dueño |
-| Límites de uso | 5 **Consultas** al día por **Jugador** y un tope de 10 USD al mes |
+| IA | Cloudflare Workers AI, plan gratuito ([ADR 0005](adr/0005-cloudflare-workers-ai-para-la-muestra.md)) |
+| Costo de la IA | Ninguno, dentro de la parte gratuita |
+| Límites de uso | 5 **Consultas** al día por **Jugador** y, entre todos, la parte gratuita diaria de Cloudflare |
 | Datos guardados | Últimas **Recomendaciones** y **Descartados** |
 | Tecnología | Next.js con TypeScript en Vercel, y Supabase como base de datos |
 

@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). Faltan, en este orden, la base de datos y la IA. Hasta que exista la IA, las **Recomendaciones** solo aparecen en la **Demo**; con sesión no se ofrece nada que todavía no funcione.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). La base de datos guarda al **Jugador** y la copia de su **Biblioteca**. Falta la IA, con sus tablas. Hasta que exista la IA, las **Recomendaciones** solo aparecen en la **Demo**; con sesión no se ofrece nada que todavía no funcione.
 
 ## Dónde está cada cosa
 
@@ -22,7 +22,9 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
 | [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
-| [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts` y `copia.ts`, que la guarda 24 horas |
+| [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts` y `copia.ts`, que decide cuándo volver a leerla |
+| [src/datos/](src/datos/) | Lo único que habla con la base de datos: `base.ts` (conexión), `jugadores.ts` y `bibliotecas.ts` |
+| [base-de-datos/](base-de-datos/) | Cambios de tablas en SQL, numerados. Los aplica `scripts/tablas.mjs` |
 | [src/sesion/](src/sesion/) | Cookie de sesión y dirección pública de la página |
 | [.env.example](.env.example) | Claves y configuración que necesita el servidor |
 | [prototipo/](prototipo/) | Muestra visual sin conexión, en HTML, CSS y JavaScript |
@@ -36,15 +38,15 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | Usar Next.js | La guía de esta versión en `node_modules/next/dist/docs/`: cambia respecto a versiones anteriores |
 | Crear o cambiar una pantalla | "Pantallas" en la guía de estilos y "Situaciones especiales" en producto |
 | Trabajar con Steam | Arquitectura, [ADR 0001](docs/adr/0001-solo-steam-en-la-primera-version.md) y [ADR 0002](docs/adr/0002-entrar-con-steam.md) |
-| Trabajar con las recomendaciones o la IA | Arquitectura, [ADR 0003](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md) y [ADR 0004](docs/adr/0004-claude-haiku-como-ia.md) |
+| Trabajar con las recomendaciones o la IA | Arquitectura, [ADR 0003](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md) y [ADR 0005](docs/adr/0005-cloudflare-workers-ai-para-la-muestra.md) |
 | Guardar datos | "Modelo de datos" en arquitectura y "Protección de menores" en producto |
 | Escribir textos de la página | Glosario y "Reglas comunes" en la guía de estilos |
 
 ## Tecnología decidida
 
 - Next.js con TypeScript, en Vercel.
-- Postgres en Supabase, solo desde el servidor. Todavía no tiene tablas.
-- Claude Haiku 5.5 (`claude-haiku-5-5`) para las recomendaciones.
+- Postgres en Supabase, solo desde el servidor.
+- Cloudflare Workers AI, en su plan gratuito, para las recomendaciones. Falta elegir el modelo.
 - Datos, portadas y precios de Steam.
 
 ## Reglas que no se rompen
@@ -52,7 +54,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 1. **Claves:** las API keys viven solo en el servidor. Nunca van al navegador ni a Git.
 2. **Recomendaciones:** la IA solo elige entre los candidatos que reúne la página. Todo juego que no esté en esa lista se descarta.
 3. **Privacidad:** la IA nunca recibe el nombre ni el SteamID del jugador.
-4. **Límites:** 5 consultas al día por jugador y 10 USD al mes en total. Se apartan antes de llamar a la IA.
+4. **Límites:** 5 consultas al día por jugador y, entre todos, la parte gratuita diaria de Cloudflare. Se apartan antes de llamar a la IA.
 5. **Menores:** no se recomiendan juegos con contenido sexual explícito y siempre se avisa de que responde una IA.
 6. **Steam:** el botón para entrar es el oficial, sin modificar, y la página no aparenta relación con Valve.
 
@@ -74,6 +76,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | `npm run lint` | Revisión de código |
 | `npm run tipos` | Revisión de tipos |
 | `npm run build` | Compilar como en producción |
+| `npm run tablas` | Aplicar en la base de datos de `.env.local` los cambios de tablas que falten |
 
 Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env.example`. Sin `STEAM_API_KEY` se puede entrar, pero no ver la **Biblioteca**.
 
@@ -96,6 +99,9 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 - `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos; la IA se conectará igual.
 - La cuadrícula oculta los juegos que no coinciden en vez de quitarlos, y no dibuja los que están fuera de la vista. Si la cambias, compruébala con más de mil juegos.
 - Antes de leer la hora o un valor al azar en un componente de servidor, llama a `await io()`.
+- Un archivo de `base-de-datos/` ya aplicado no se edita: se añade otro con el siguiente número. Toda tabla nueva lleva RLS activada y sin políticas.
+- La página debe funcionar si la base de datos no responde. Las funciones de `src/datos/` no lanzan: devuelven que no se pudo.
+- `leerSesion` comprueba que el **Jugador** siga existiendo. No leas la cookie por otro camino.
 - Las funciones que leen Steam devuelven lo que pasó (`lista`, `vacia`, `privada`, `sin-respuesta`). Solo lanzan un error si el fallo es nuestro, como una clave que no vale.
 
 ## Prototipo

@@ -2,7 +2,7 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** ya se puede entrar con Steam y ver, buscar y filtrar la biblioteca. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Faltan la base de datos y la IA, así que con tu cuenta todavía no aparecen recomendaciones.
+**Estado:** ya se puede entrar con Steam y ver, buscar y filtrar la biblioteca. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Falta la IA, así que con tu cuenta todavía no aparecen recomendaciones.
 
 ## Ver el prototipo
 
@@ -15,13 +15,16 @@ No hay que instalar nada. El prototipo no se conecta a Steam ni a ninguna IA: la
 
 Necesitas Node.js 24.15 o posterior y una [API key de Steam](https://steamcommunity.com/dev/apikey).
 
-1. Copia `.env.example` como `.env.local` y rellena los tres primeros valores. El archivo explica cada uno; los de la base de datos todavía no se usan.
+1. Copia `.env.example` como `.env.local` y rellénalo. El archivo explica cada valor. La base de datos es opcional: sin ella no se guarda nada entre reinicios.
 2. Ejecuta:
 
    ```
    npm install
+   npm run tablas
    npm run dev
    ```
+
+   `npm run tablas` crea las tablas la primera vez. Sáltalo si no usas base de datos.
 
 3. Abre `http://localhost:3000` y entra con Steam. Para ver tus juegos, tu perfil y los detalles de los juegos deben ser públicos en Steam.
 
@@ -40,7 +43,8 @@ El ejemplo está en `http://localhost:3000/ejemplo` y los componentes de la inte
 - [0001: Solo Steam en la primera versión](docs/adr/0001-solo-steam-en-la-primera-version.md)
 - [0002: Entrar con la cuenta de Steam](docs/adr/0002-entrar-con-steam.md)
 - [0003: La página busca los candidatos y la IA elige](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md)
-- [0004: Claude Haiku 5.5 como IA](docs/adr/0004-claude-haiku-como-ia.md)
+- [0004: Claude Haiku 5.5 como IA](docs/adr/0004-claude-haiku-como-ia.md) (reemplazada)
+- [0005: Cloudflare Workers AI para la muestra](docs/adr/0005-cloudflare-workers-ai-para-la-muestra.md)
 
 ## Avisos
 

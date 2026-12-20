@@ -1,0 +1,8 @@
+/* El texto del botón queda alineado con las portadas */
+.zona { margin: var(--aire-seccion) 0 0 calc(-1 * var(--e-12)); }
+.ventana { width: min(var(--ancho-texto), calc(100vw - 2 * var(--e-20))); padding: var(--e-28); border: 1px solid var(--borde-tenue); border-radius: var(--radio); background: var(--negro); color: var(--blanco); overscroll-behavior: contain; }
+/* Así la página de detrás no se desplaza */
+.ventana::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / .66); }
+.titulo { font: var(--t-seccion); letter-spacing: -.012em; }
+.texto { margin: var(--e-16) 0 var(--e-24); color: var(--texto-claro); text-wrap: pretty; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e-12); margin-top: var(--e-24); }

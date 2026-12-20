@@ -39,10 +39,12 @@ type Props = {
   aviso?: ReactNode;
   /** Lo que va encima de la Biblioteca: las recomendaciones. */
   children?: ReactNode;
+  /** Lo que va después del último juego. */
+  final?: ReactNode;
 };
 
 /** La Biblioteca con sus filtros, en el menú, y su buscador. Filtrar y buscar es inmediato, sin animación. */
-export function VistaDeBiblioteca({ juegos, pie, pieAncho, titulo: Titulo = "h2", detalle, aviso, children }: Props) {
+export function VistaDeBiblioteca({ juegos, pie, pieAncho, titulo: Titulo = "h2", detalle, aviso, children, final }: Props) {
   const [filtro, setFiltro] = useState<FiltroDeEstado>("todos");
   const [texto, setTexto] = useState("");
   const buscado = useDeferredValue(texto);
@@ -86,6 +88,7 @@ export function VistaDeBiblioteca({ juegos, pie, pieAncho, titulo: Titulo = "h2"
         {visibles.size === 0 && <p className={estilos.vacio}>Ningún juego coincide. Prueba con otro nombre o cambia el filtro.</p>}
         <Cuadricula juegos={juegos} visibles={visibles} arriba={!children} />
       </section>
+      {final}
     </Marco>
   );
 }

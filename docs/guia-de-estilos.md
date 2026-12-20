@@ -1,6 +1,6 @@
 # Guía de estilos
 
-Estado: cerrada. Última actualización: 17 de diciembre de 2026.
+Estado: cerrada. Última actualización: 18 de diciembre de 2026.
 
 Esta guía es la base de los componentes atómicos, que están en [`src/componentes`](../src/componentes/). Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -232,6 +232,8 @@ Es la **Demo**. Se ve igual que la página con sesión, pero avisa de que la **B
 El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca**, en ese orden. Al volver, se muestran las últimas **Recomendaciones**. Mientras no exista la IA, solo están el menú y la **Biblioteca**.
 
 Bajo el título de la **Biblioteca** va cuándo se leyó, con "Actualizar" al lado. En el menú, junto a la cuenta, el icono de salir.
+
+Después del último juego va "Borrar mis datos", como botón de texto. Abre una ventana sobre un velo negro del 66 %, que dice qué se borra y ofrece "Cancelar", con el foco, y el botón de borrado. Si algo falla, lo dice ahí mismo.
 
 ### Página que no existe
 

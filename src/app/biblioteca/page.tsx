@@ -12,6 +12,7 @@ import { VistaDeBiblioteca } from "@/pantallas/VistaDeBiblioteca/VistaDeBibliote
 import { leerSesion } from "@/sesion/sesion";
 import { bibliotecaGuardada, nombreGuardado } from "@/steam/copia";
 import { actualizarBiblioteca, salir } from "./acciones";
+import { BorrarDatos } from "./BorrarDatos";
 import { BotonDeAccion } from "./BotonDeAccion";
 import estilos from "./biblioteca.module.css";
 
@@ -36,9 +37,12 @@ async function BibliotecaDelJugador() {
           juegos={biblioteca.juegos}
           pie={pie}
           detalle={<><p>{textoDeLectura(biblioteca.leida)}</p><Releer>Actualizar</Releer></>}
-          aviso={!biblioteca.completa && (
+          aviso={biblioteca.antigua ? (
+            <Aviso tipo="informa">Steam no responde. Esta es la última copia de tu biblioteca.</Aviso>
+          ) : !biblioteca.completa && (
             <Aviso tipo="informa">Steam no dio todos los datos. Puede faltar alguna portada o aparecer algo que no es un juego.</Aviso>
           )}
+          final={<BorrarDatos />}
         />
       );
     case "privada":
@@ -81,6 +85,7 @@ function SinJuegos({ pie, extra, children }: { pie: ReactNode; extra?: ReactNode
     <Marco pie={pie}>
       <h1 className={estilos.titulo}>Biblioteca</h1>
       <div className={estilos.aviso}>{children}{extra}</div>
+      <BorrarDatos />
     </Marco>
   );
 }
