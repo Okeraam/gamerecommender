@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CircleAlert, Info, LogOut, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Info, Languages, LogOut, Pause, Play, RefreshCw, Search, Trash2, X } from "lucide-react";
 
 const ICONOS = {
   buscar: Search,
@@ -10,6 +10,9 @@ const ICONOS = {
   informar: Info,
   error: CircleAlert,
   salir: LogOut,
+  idioma: Languages,
+  pausar: Pause,
+  reanudar: Play,
 };
 
 export type NombreDeIcono = keyof typeof ICONOS;

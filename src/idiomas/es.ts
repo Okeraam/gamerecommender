@@ -17,6 +17,8 @@ export const es = {
     verBiblioteca: "Ver mi biblioteca",
     legal: "Proyecto personal, sin relación con Valve ni con Steam.",
     queDatosGuarda: "Qué datos guarda",
+    detenerPortadas: "Detener las portadas",
+    moverPortadas: "Mover las portadas",
     rechazada: "Steam no confirmó la entrada. Vuelve a intentarlo.",
     sinRespuesta: "Steam no responde. Espera un momento y vuelve a intentarlo.",
     datosBorrados: "Tus datos se borraron y tu sesión está cerrada.",

@@ -1,2 +1,4 @@
-.enlace { display: inline-flex; align-items: center; min-height: var(--control); border-radius: var(--radio); font: var(--t-apoyo); color: var(--texto-claro); transition: color var(--m-rapido); }
+.enlace { display: inline-flex; align-items: center; gap: var(--e-8); min-height: var(--control); border-radius: var(--radio); font: var(--t-apoyo); color: var(--texto-claro); transition: color var(--m-rapido); }
+/* En celular no sobra sitio junto al nombre de la página */
+@media (max-width: 480px) { .enlace svg { display: none; } }
 @media (hover: hover) { .enlace:hover { color: var(--blanco); text-decoration: underline; text-underline-offset: 3px; } }

@@ -55,6 +55,11 @@ export function VistaDeBiblioteca({ pagina, juegos, pie, pieAncho, titulo: Titul
   const seccion = useRef<HTMLElement>(null);
 
   const totales = useMemo(() => totalesPorEstado(juegos), [juegos]);
+  // Los juegos llegan ordenados por horas: cada estado se muestra con el más jugado, y «Todos», con los cuatro primeros.
+  const muestras = useMemo(
+    () => Object.fromEntries(FILTROS.map((valor) => [valor, valor === "todos" ? juegos.slice(0, 4) : juegos.filter((j) => estadoDeJuego(j.minutos) === valor).slice(0, 1)])),
+    [juegos],
+  );
   const visibles = useMemo(
     () => new Set(juegos.filter((j) => (filtro === "todos" || estadoDeJuego(j.minutos) === filtro) && coincide(j.nombre, buscado)).map((j) => j.id)),
     [juegos, filtro, buscado],
@@ -70,7 +75,7 @@ export function VistaDeBiblioteca({ pagina, juegos, pie, pieAncho, titulo: Titul
   const filtros = (
     <ul className={estilos.filtros}>
       {FILTROS.map((valor) => (
-        <li key={valor}><Filtro nombre={valor === "todos" ? t.todos : estados[valor]} total={totales[valor]} elegido={filtro === valor} onClick={() => elegir(valor)} /></li>
+        <li key={valor}><Filtro nombre={valor === "todos" ? t.todos : estados[valor]} total={totales[valor]} parte={totales[valor] / (juegos.length || 1)} muestra={muestras[valor]} elegido={filtro === valor} onClick={() => elegir(valor)} /></li>
       ))}
     </ul>
   );

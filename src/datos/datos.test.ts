@@ -110,7 +110,11 @@ test("conserva las 10 últimas Consultas y los Descartados, y los borra con el j
   await registrarEntrada(ID);
   await registrarEntrada(OTRO);
   await guardarConsulta(OTRO, "", grupos(99));
-  for (let i = 1; i <= 12; i++) await guardarConsulta(ID, "algo corto", grupos(i));
+  for (let i = 1; i <= 12; i++) {
+    await guardarConsulta(ID, "algo corto", grupos(i));
+    // El reloj de PGlite va por milisegundos: sin esta pausa, dos pueden tener la misma fecha.
+    await new Promise((seguir) => setTimeout(seguir, 3));
+  }
   await guardarDescartado(ID, 620);
   await guardarDescartado(ID, 620);
   const historial = await leerHistorial(ID);

@@ -1,0 +1,24 @@
+.muro { position: absolute; inset: 0 0 0 38%; z-index: -2; display: grid; grid-template-columns: repeat(6, 1fr); align-items: start; gap: var(--e-12); overflow: hidden; }
+.hueco { padding-bottom: var(--e-12); }
+.control { position: absolute; right: var(--e-48); bottom: var(--e-32); display: none; }
+
+/* Cada columna avanza justo una de sus tres copias. Las pares bajan, y cada una lleva su ritmo y empieza en otro punto. */
+@media (prefers-reduced-motion: no-preference) {
+  .control { display: block; }
+  .columna { --vuelta: 84s; animation: subir var(--vuelta) linear infinite; animation-delay: calc(var(--vuelta) * var(--desde, 0)); will-change: transform; }
+  .columna:nth-child(even) { animation-direction: reverse; }
+  .columna:nth-child(2) { --vuelta: 100s; --desde: -.38; }
+  .columna:nth-child(3) { --vuelta: 76s; --desde: -.22; }
+  .columna:nth-child(4) { --vuelta: 92s; --desde: -.6; }
+  .columna:nth-child(5) { --vuelta: 108s; --desde: -.45; }
+  .columna:nth-child(6) { --vuelta: 80s; --desde: -.12; }
+  .muro[data-quieto] .columna { animation-play-state: paused; }
+}
+@keyframes subir { to { transform: translateY(calc(-100% / 3)); } }
+
+@media (max-width: 860px) {
+  .muro { inset: 0; grid-template-columns: repeat(4, 1fr); gap: var(--e-8); }
+  .hueco { padding-bottom: var(--e-8); }
+  .columna:nth-child(n + 5) { display: none; }
+  .control { right: var(--e-20); bottom: var(--e-20); }
+}

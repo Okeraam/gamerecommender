@@ -14,6 +14,7 @@ import { Datos } from "@/componentes/Datos/Datos";
 import { Filtro } from "@/componentes/Filtro/Filtro";
 import { Icono, type NombreDeIcono } from "@/componentes/Icono/Icono";
 import { Pestana } from "@/componentes/Pestana/Pestana";
+import { Logo } from "@/componentes/Logo/Logo";
 import { PortadaDeBiblioteca } from "@/componentes/Portada/PortadaDeBiblioteca";
 import { PortadaDeCarrusel } from "@/componentes/Portada/PortadaDeCarrusel";
 import { leerIdioma } from "@/idiomas/servidor";
@@ -22,7 +23,7 @@ import estilos from "./componentes.module.css";
 
 export const metadata: Metadata = { title: "Componentes", robots: { index: false } };
 
-const ICONOS: NombreDeIcono[] = ["buscar", "anterior", "siguiente", "cerrar", "actualizar", "borrar", "informar", "error", "salir"];
+const ICONOS: NombreDeIcono[] = ["buscar", "anterior", "siguiente", "cerrar", "actualizar", "borrar", "informar", "error", "salir", "idioma", "pausar", "reanudar"];
 const AJUSTE = { nombre: "¿Qué te gustaría jugar?", placeholder: "Algo corto para hoy", ayuda: "Te quedan 4 consultas hoy." };
 
 const deSteam = (id: number) => ({ imagen: portadaHabitual(id), enlace: paginaEnSteam(id) });
@@ -70,6 +71,7 @@ export default async function PaginaDeComponentes() {
         </Fila>
         <Fila nombre="Entrar con Steam">
           <Muestra estado="Imagen oficial, sin modificar"><BotonSteam /></Muestra>
+          <Muestra estado="Logo"><Logo /></Muestra>
           <Muestra estado="Cambio de idioma"><CambioDeIdioma pagina="inicio" /></Muestra>
         </Fila>
       </Seccion>
@@ -93,8 +95,8 @@ export default async function PaginaDeComponentes() {
 
       <Seccion titulo="Filtros y pestañas">
         <Fila nombre="Filtro del menú">
-          <Muestra estado="Normal" ancho={estilos.filtro}><Filtro nombre="Sin jugar" total={15} elegido={false} /></Muestra>
-          <Muestra estado="Elegido" ancho={estilos.filtro}><Filtro nombre="Sin jugar" total={15} elegido /></Muestra>
+          <Muestra estado="Normal" ancho={estilos.filtro}><Filtro nombre="Sin jugar" total={15} parte={.4} muestra={[{ id: 504230, nombre: "Celeste", minutos: 0, imagen: deSteam(504230).imagen }]} elegido={false} /></Muestra>
+          <Muestra estado="Elegido" ancho={estilos.filtro}><Filtro nombre="Sin jugar" total={15} parte={.4} muestra={[{ id: 504230, nombre: "Celeste", minutos: 0, imagen: deSteam(504230).imagen }]} elegido /></Muestra>
         </Fila>
         <Fila nombre="Pestaña">
           <Muestra estado="Elegida"><Pestana nombre="Ya lo tienes" elegida /></Muestra>

@@ -1,4 +1,5 @@
-.filtros { display: grid; gap: 2px; }
+.filtros { display: grid; gap: var(--e-4); }
+.filtroHueco { height: 66px; border-radius: var(--radio); background: var(--velo); }
 .biblioteca { scroll-margin-top: var(--e-28); }
 .debajo { margin-top: var(--aire-seccion); }
 .cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-12) var(--e-24); margin-bottom: var(--e-24); }
@@ -16,7 +17,8 @@
 .hueco { aspect-ratio: 2 / 3; margin-bottom: 50px; border-radius: var(--radio); background: var(--hueco); }
 
 @media (max-width: 860px) {
-  .filtros { display: flex; margin: 0 calc(-1 * var(--e-20)); padding: var(--e-4) var(--e-20); overflow-x: auto; scrollbar-width: none; }
+  .filtros { display: flex; gap: var(--e-8); margin: 0 calc(-1 * var(--e-20)); padding: var(--e-4) var(--e-20); overflow-x: auto; scrollbar-width: none; }
+  .filtroHueco { flex: none; width: 120px; height: var(--control); }
   .cabecera > search { width: 100%; }
   .cuadricula > li:nth-child(n + 25) { contain-intrinsic-height: auto 215px; }
 }

@@ -1,22 +1,33 @@
 .filtro {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--e-12);
-  width: 100%; min-height: 40px; padding: 0 var(--e-12); border-radius: var(--radio);
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: var(--e-12);
+  width: 100%; padding: var(--e-8); border: 1px solid transparent; border-radius: var(--radio);
   color: var(--texto-2); text-align: left;
-  transition: background-color var(--m-rapido), color var(--m-rapido);
+  transition: background-color var(--m-rapido), border-color var(--m-rapido), color var(--m-rapido);
 }
-@media (pointer: coarse) { .filtro { min-height: var(--control); } }
-@media (hover: hover) { .filtro:hover { color: var(--blanco); } }
-.filtro[aria-pressed="true"] { background: var(--velo); color: var(--blanco); font-weight: 600; }
+@media (hover: hover) { .filtro:hover { background: var(--velo); color: var(--blanco); } }
+.filtro[aria-pressed="true"] { border-color: var(--borde-tenue); background: var(--velo-fuerte); color: var(--blanco); font-weight: 600; }
+
+/* Una portada, o cuatro en el mismo hueco */
+.muestra { grid-row: 1 / 3; display: grid; gap: 2px; width: 32px; min-height: 48px; border-radius: var(--e-4); overflow: hidden; background: var(--hueco); }
+.muestra[data-mosaico] { grid-template-columns: 1fr 1fr; align-content: start; background: none; }
+.muestra > * { border-radius: var(--e-4); }
+.muestra[data-mosaico] > * { border-radius: 2px; }
 
 /* Reserva el ancho de la negrita, para que nada se mueva al elegir */
-.nombre { display: inline-grid; }
+.nombre { display: inline-grid; justify-self: start; align-self: end; white-space: nowrap; }
 .nombre::after { content: attr(data-texto); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.total { align-self: end; color: var(--texto-2); font: var(--t-apoyo); line-height: 1.5rem; font-variant-numeric: tabular-nums; }
 
-.total { color: var(--texto-3); font-weight: 400; font-variant-numeric: tabular-nums; }
-.filtro[aria-pressed="true"] .total { color: var(--texto-2); }
+/* Qué parte de la Biblioteca es */
+.barra { grid-column: 2 / 4; align-self: center; height: 3px; border-radius: 2px; overflow: hidden; background: var(--velo); }
+.barra > span { display: block; height: 100%; border-radius: inherit; background: var(--texto-3); transition: background-color var(--m-rapido); }
+.filtro[aria-pressed="true"] .barra > span { background: var(--blanco); }
 
 /* En celular, los filtros quedan en fila sobre la imagen de fondo: ahí los grises no se leen */
 @media (max-width: 860px) {
-  .filtro { width: auto; white-space: nowrap; }
-  .filtro, .filtro .total, .filtro[aria-pressed="true"] .total { color: var(--texto-claro); }
+  .filtro { grid-template-columns: 24px auto auto; column-gap: var(--e-8); width: auto; min-height: var(--control); padding: var(--e-4) var(--e-12) var(--e-4) var(--e-4); border-color: var(--borde-tenue); background: var(--sombra); }
+  .filtro, .total { color: var(--texto-claro); }
+  .muestra { grid-row: 1; width: 24px; min-height: 36px; }
+  .nombre, .total { align-self: center; }
+  .barra { display: none; }
 }

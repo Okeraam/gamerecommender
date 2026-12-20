@@ -1,5 +1,5 @@
 .pie { display: grid; justify-items: start; gap: var(--e-4); font: var(--t-apoyo); color: var(--texto-2); }
 @media (max-width: 860px) {
   /* Aquí el texto queda sobre la imagen de fondo */
-  .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e-16); color: var(--texto-claro); }
+  .pie { padding-top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--e-16); color: var(--texto-claro); }
 }

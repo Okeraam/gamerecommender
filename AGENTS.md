@@ -21,7 +21,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [src/app/](src/app/) | Páginas, en `[idioma]/`; rutas de entrada (`entrar/`), la limpieza diaria (`tareas/diaria`), `valores.css` con los valores de diseño y `global.css` |
 | [src/idiomas/](src/idiomas/) | Todos los textos de la página, en `es.ts` y `en.ts`; las direcciones de cada idioma, en `idiomas.ts`, y cómo leerlos: `servidor.ts` y `contexto.tsx` |
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
-| [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
+| [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `Muro` (portadas en movimiento de la bienvenida), `VistaDeBiblioteca` y `Recomendaciones` |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
 | [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts`, `copia.ts`, que decide cuándo volver a leerla, y `catalogo.ts`, con etiquetas, fichas y búsquedas. Las peticiones pasan por `api.ts` |
 | [src/recomendador/](src/recomendador/) | Una **Consulta** de principio a fin en `recomendar.ts`. `candidatos.ts` calcula **Gustos** y **Candidatos**, `ia.ts` pregunta y valida, `cloudflare.ts` es lo único que conoce al proveedor y `presentar.ts` prepara lo que se ve |
@@ -92,6 +92,7 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 | `Buscador`, `Filtro`, `Pestana` | Solo muestran lo que reciben; quien los usa guarda lo elegido |
 | `PortadaDeBiblioteca`, `PortadaDeCarrusel` | Las dos usan `Portada`, que decide el color y qué hacer si la imagen falla |
 | `CambioDeIdioma` | Lleva a la misma página en el otro idioma y recuerda la elección |
+| `Logo` | El dibujo del icono de la página. Si cambia, cambia también `icon.svg` |
 | `Datos`, `Aviso`, `Cuenta`, `Icono` | Los iconos salen de Lucide; para añadir uno, edita la lista de `Icono` |
 
 - Nombres en español, sin acentos ni eñes en archivos y código.

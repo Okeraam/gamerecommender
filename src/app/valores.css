@@ -14,6 +14,7 @@
   --borde: rgb(255 255 255 / .42);
   --borde-tenue: rgb(255 255 255 / .14);
   --hueco: #1a1a1a;
+  --panel: linear-gradient(#1c1c1c, #101010);
   --rojo: #ff7a6b;
 
   /* Color de cada estado de los controles */
@@ -42,7 +43,7 @@
   /* Medida */
   --radio: 6px;
   --control: 44px;
-  --menu: 232px;
+  --menu: 264px;
   --portada: 164px;
   --ancho-texto: 520px;
 

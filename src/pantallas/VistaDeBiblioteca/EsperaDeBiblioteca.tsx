@@ -8,7 +8,7 @@ import estilos from "./VistaDeBiblioteca.module.css";
 export function EsperaDeBiblioteca() {
   const t = useTextos().biblioteca;
   return (
-    <Marco pagina="biblioteca">
+    <Marco pagina="biblioteca" filtros={<div className={estilos.filtros} aria-hidden="true">{Array.from({ length: 4 }, (_, i) => <div key={i} className={estilos.filtroHueco} />)}</div>}>
       <div className={estilos.cabecera}>
         <div>
           <h1 className={estilos.titulo}>{t.titulo}</h1>

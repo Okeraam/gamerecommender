@@ -1,6 +1,6 @@
 # Guía de estilos
 
-Estado: cerrada. Última actualización: 18 de diciembre de 2026.
+Estado: cerrada. Última actualización: 20 de diciembre de 2026. En el menú y en la bienvenida manda esta guía: el prototipo conserva la versión anterior.
 
 Esta guía es la base de los componentes atómicos, que están en [`src/componentes`](../src/componentes/). Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -12,7 +12,7 @@ Se puede ver en el prototipo, que no es código de la aplicación:
 ## Principios
 
 1. **El color es de los juegos.** La interfaz es blanca, gris y negra. La única excepción es el rojo de los errores y del borrado.
-2. **Un solo fondo.** El menú, las **Recomendaciones** y la **Biblioteca** comparten el mismo negro. No hay cajas alrededor de las zonas ni líneas divisorias; se separan con espacio.
+2. **Un solo fondo para los juegos.** Las **Recomendaciones** y la **Biblioteca** comparten el mismo negro, sin cajas ni líneas; se separan con espacio. Solo el menú es un panel aparte, algo más claro.
 3. **El color se gana jugando.** La portada de un juego **Sin jugar** está en gris, la de uno **Apenas probado** recupera parte del color y la de uno **Jugado** lo tiene completo.
 4. **Un solo momento grande.** La imagen del juego recomendado es lo único que ocupa toda la pantalla.
 5. **El movimiento no hace esperar.** Es expresivo en las **Recomendaciones** y las portadas. Filtrar y buscar en la **Biblioteca** es inmediato.
@@ -22,12 +22,12 @@ Se puede ver en el prototipo, que no es código de la aplicación:
 | Tema | Decisión |
 |---|---|
 | Nombre | Game Recommender, por ahora |
-| Carácter | Minimalista, con la página integrada en un todo |
+| Carácter | Sobrio, pero no plano: las portadas dan vida también al menú |
 | Tema | Solo oscuro, sobre negro puro |
 | Letra | DM Sans |
 | Botones y selección | Blanco |
 | Esquinas | Ligeramente redondeadas, 6 px |
-| Menú | Lateral, con texto. Incluye los filtros por estado |
+| Menú | Panel lateral. Cada filtro por estado lleva una portada, su total y una barra |
 | **Biblioteca** | Cuadrícula larga que se recorre hacia abajo, sin cambiar de página |
 | Portadas | Medianas: 6 por fila en una pantalla de 1440 px |
 | Bajo cada portada | Nombre y horas |
@@ -57,6 +57,7 @@ Se puede ver en el prototipo, que no es código de la aplicación:
 | Velo fuerte | Blanco al 16 % | Cursor encima y botones desactivados | No aplica |
 | Sombra | Negro al 60 % | Fondo de campos y flechas sobre una imagen | No aplica |
 | Hueco | `#1A1A1A` | Portada que carga y avisos | No aplica |
+| Panel | De `#1C1C1C` a `#101010` | Fondo del menú en computadora | No aplica |
 | Rojo | `#FF7A6B` | Solo errores y borrado | 8.2 |
 
 ### Estados de los controles
@@ -139,7 +140,7 @@ Escala: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 72 y 96 px. No se usan valores
 
 | Medida | Computadora | Celular |
 |---|---|---|
-| Menú | 232 px de ancho | Fila arriba, se desliza de lado |
+| Menú | 264 px de ancho, con 12 px de aire alrededor | Fila arriba, se desliza de lado |
 | Margen del contenido | 28 px a la izquierda y 48 px a la derecha | 20 px a cada lado |
 | Ancho máximo del texto destacado | 520 px | Todo el ancho |
 | Portada de la **Biblioteca** | 164 px como mínimo | 96 px como mínimo |
@@ -154,7 +155,7 @@ Escala: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 72 y 96 px. No se usan valores
 
 De línea, con 1.5 px de trazo y 20 px de tamaño. Se propone la familia [Lucide](https://lucide.dev), gratuita y de código abierto.
 
-La primera versión necesita nueve: buscar, anterior, siguiente, cerrar, actualizar, borrar, informar, error y salir. Un botón que solo tenga un icono lleva un nombre para lectores de pantalla.
+Hay doce: buscar, anterior, siguiente, cerrar, actualizar, borrar, informar, error, salir, idioma, pausar y reanudar. Un botón que solo tenga un icono lleva un nombre para lectores de pantalla.
 
 ## Movimiento
 
@@ -169,11 +170,12 @@ La primera versión necesita nueve: buscar, anterior, siguiente, cerrar, actuali
 La curva es `cubic-bezier(.2, .7, .2, 1)`: arranca rápido y frena suave.
 
 - **Espera:** mientras la IA elige, la imagen de fondo se apaga y las portadas de la **Biblioteca** pasan en gris. Al llegar la respuesta, frenan sobre las elegidas, que recuperan el color. Se mueven 5 segundos como máximo; si la IA tarda más, quedan quietas. Se cargan antes de moverse, para que no arranquen a tirones.
+- **Bienvenida:** las columnas de portadas suben y bajan sin fin, despacio: cada vuelta dura entre 76 y 108 segundos. Como se mueve sola, un botón la detiene.
 - **Biblioteca:** la portada crece un 5 % y recupera el color. Filtrar no se anima; si la **Biblioteca** no está a la vista, la página va a su inicio, para que se note el cambio.
 - **Carrusel:** la portada elegida crece y el texto entra desde el lado hacia el que se avanza.
 - **Imagen de fondo:** aparece fundiéndose, mientras se aleja un 6 %.
 - **Botones:** se encogen un 3 % al presionarlos.
-- **Reducir movimiento:** si la persona lo pidió en su equipo, nada crece, se desliza ni gira, y en la espera las portadas están quietas. Los cambios de color se mantienen.
+- **Reducir movimiento:** si la persona lo pidió en su equipo, nada crece, se desliza ni gira, y en la espera las portadas están quietas. Los cambios de color se mantienen. Las portadas de la bienvenida quedan quietas y sin botón.
 - **Destellos:** nada parpadea más de tres veces por segundo.
 
 ## Componentes atómicos
@@ -187,14 +189,14 @@ La curva es `cubic-bezier(.2, .7, .2, 1)`: arranca rápido y frena suave.
 | Botón de Steam | | Normal, cursor, teclado |
 | Campo de **Ajuste** | | Vacío, cursor, escribiendo, con error, sin consultas |
 | Buscador | | Vacío, cursor, escribiendo |
-| Filtro del menú | | Normal, cursor, elegido, teclado |
+| Filtro del menú | Con una portada, con mosaico de cuatro | Normal, cursor, elegido, teclado |
 | Pestaña | | Normal, cursor, elegida, teclado |
 | Portada | **Biblioteca**, carrusel | Tres estados de juego, cursor, teclado, cargando, sin portada, elegida |
 | Dato | Precio, reseñas, aviso de contenido | Normal |
 | Aviso | Informa, bloquea | Normal |
 | Cuenta | Con nombre, solo inicial | Normal |
 | Cambio de idioma | | Normal, cursor, teclado |
-| Icono | Los nueve de arriba | Normal |
+| Icono | Los doce de arriba | Normal |
 
 Reglas comunes:
 
@@ -220,7 +222,7 @@ Con ellos se arman el menú, el carrusel, la cuadrícula, el formulario de **Aju
 
 ### Bienvenida
 
-Un muro de portadas va del color al gris, como la propia **Biblioteca**. A un lado está el texto: "Tu próximo juego quizá ya es tuyo", una explicación breve, el botón de Steam y "Ver un ejemplo" como botón de texto. Abajo se aclara que es un proyecto personal, sin relación con Valve ni con Steam, con un enlace a **Privacidad**.
+Un muro de portadas, en color y en gris como la propia **Biblioteca**, se mueve en columnas: unas suben y otras bajan. En computadora son seis y en celular, cuatro. El velo no baja del 66 % detrás del texto, porque cualquier portada puede pasar por ahí. Abajo a la derecha, un botón detiene el movimiento. A un lado está el texto: "Tu próximo juego quizá ya es tuyo", una explicación breve, el botón de Steam y "Ver un ejemplo" como botón de texto. Abajo se aclara que es un proyecto personal, sin relación con Valve ni con Steam, con un enlace a **Privacidad**.
 
 El cambio de idioma va arriba, junto al nombre de la página, para que quede sobre el negro y no sobre las portadas. En las demás pantallas va al final del menú, encima de la cuenta. Dice el otro idioma con su propio nombre: "English" o "Español".
 
@@ -237,6 +239,8 @@ El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca
 Mientras la IA elige, las portadas más jugadas esperan quietas y en gris. El desfile empieza cuando llega la respuesta. Si algo falla, el motivo aparece bajo el campo y se conserva lo que había.
 
 Bajo el título de la **Biblioteca** va cuándo se leyó, con "Actualizar" al lado. En el menú, junto a la cuenta, el icono de salir.
+
+Cada filtro del menú muestra la portada del juego más jugado de ese estado, con el color que le toca, y una barra con la parte de la **Biblioteca** que representa. "Todos" lleva un mosaico de cuatro. En celular son botones en fila, sin barra. En las pantallas sin filtros, el panel mide solo lo que ocupa su contenido.
 
 Después del último juego van "Borrar mis datos" y "Privacidad", como botones de texto. El primero abre una ventana sobre un velo negro del 66 %, que dice qué se borra y ofrece "Cancelar", con el foco, y el botón de borrado. Si algo falla, lo dice ahí mismo.
 

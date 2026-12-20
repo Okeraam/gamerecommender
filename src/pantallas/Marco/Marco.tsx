@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CambioDeIdioma } from "@/componentes/CambioDeIdioma/CambioDeIdioma";
+import { Logo } from "@/componentes/Logo/Logo";
 import { useIdioma, useTextos } from "@/idiomas/contexto";
 import { ruta, type Pagina } from "@/idiomas/idiomas";
 import estilos from "./Marco.module.css";
@@ -24,8 +25,8 @@ export function Marco({ pagina, filtros, pie, pieAncho = false, children }: Prop
   const t = useTextos();
   return (
     <div className={estilos.pagina}>
-      <header className={estilos.menu}>
-        <Link href={ruta("inicio", idioma)} className={estilos.marca}>Game Recommender</Link>
+      <header className={filtros ? estilos.menu : `${estilos.menu} ${estilos.corto}`}>
+        <Link href={ruta("inicio", idioma)} className={estilos.marca}><Logo />Game Recommender</Link>
         {filtros && <nav aria-label={t.biblioteca.filtrar} className={estilos.filtros}>{filtros}</nav>}
         <div className={estilos.idioma}><CambioDeIdioma pagina={pagina} /></div>
         {pie && <div className={pieAncho ? `${estilos.pie} ${estilos.ancho}` : estilos.pie}>{pie}</div>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icono } from "@/componentes/Icono/Icono";
 import { COOKIE_DE_IDIOMA, otroIdioma, REGION, ruta, type Idioma, type Pagina } from "@/idiomas/idiomas";
 import { useIdioma } from "@/idiomas/contexto";
 import estilos from "./CambioDeIdioma.module.css";
@@ -19,7 +20,7 @@ export function CambioDeIdioma({ pagina }: { pagina: Pagina }) {
       className={estilos.enlace}
       onClick={() => { document.cookie = `${COOKIE_DE_IDIOMA}=${otro}; path=/; max-age=${UN_ANO}; samesite=lax`; }}
     >
-      {NOMBRES[otro]}
+      <Icono nombre="idioma" />{NOMBRES[otro]}
     </a>
   );
 }

@@ -1,18 +1,22 @@
 /* La imagen de las recomendaciones se coloca respecto a esta caja, detrás de todo */
 .pagina { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--menu) minmax(0, 1fr); min-height: 100svh; }
-.menu { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: 100svh; overflow-y: auto; padding: var(--e-32) var(--e-12) var(--e-28) var(--e-24); }
-.marca { margin: 0 0 var(--e-40) var(--e-12); border-radius: var(--radio); font: 500 1.0625rem/1.5rem var(--letra); letter-spacing: -.01em; }
-.idioma { margin: auto 0 0 var(--e-12); padding-top: var(--e-16); }
-.pie { margin: var(--e-8) 0 0 var(--e-12); }
+/* Un panel separado del borde, algo más claro que el fondo */
+.menu { position: sticky; top: var(--e-12); align-self: start; display: flex; flex-direction: column; height: calc(100svh - 2 * var(--e-12)); margin: var(--e-12) 0 var(--e-12) var(--e-12); overflow-y: auto; padding: var(--e-20) var(--e-12) var(--e-12); border: 1px solid var(--borde-tenue); border-radius: var(--radio); background: var(--panel); }
+/* Sin filtros, un panel alto quedaría vacío */
+.corto { height: auto; }
+.marca { display: flex; align-items: center; gap: var(--e-12); margin: 0 0 var(--e-24) var(--e-8); border-radius: var(--radio); font: 500 1.0625rem/1.5rem var(--letra); letter-spacing: -.01em; }
+.idioma { margin: auto 0 0 var(--e-8); padding-top: var(--e-16); }
+.pie { margin-top: var(--e-8); padding: var(--e-12) 0 0 var(--e-8); border-top: 1px solid var(--borde-tenue); }
 .contenido { min-width: 0; padding: var(--e-28) var(--e-48) var(--e-96) var(--e-28); }
 
 @media (max-width: 860px) {
   .pagina { display: block; }
-  .menu { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--e-16); height: auto; overflow: visible; padding: var(--e-20) var(--e-20) 0; }
-  .marca { margin: 0; justify-self: start; }
+  .menu { position: static; margin: 0; border: 0; background: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--e-16); height: auto; overflow: visible; padding: var(--e-20) var(--e-20) 0; }
+  .marca { gap: var(--e-8); margin: 0; justify-self: start; }
   .idioma { margin: 0; padding: 0; }
-  .pie { margin: 0; }
+  .pie { margin: 0; padding: 0; border: 0; }
   .filtros { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
   .ancho { grid-column: 1 / -1; grid-row: 3; }
   .contenido { padding: var(--e-20) var(--e-20) var(--e-72); }
 }
+@media (max-width: 480px) { .marca svg { display: none; } }

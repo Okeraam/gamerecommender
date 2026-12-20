@@ -18,6 +18,8 @@ export const en: typeof es = {
     verBiblioteca: "See my library",
     legal: "Personal project, not affiliated with Valve or Steam.",
     queDatosGuarda: "What data it stores",
+    detenerPortadas: "Stop the covers",
+    moverPortadas: "Move the covers",
     rechazada: "Steam didn’t confirm your sign-in. Try again.",
     sinRespuesta: "Steam isn’t responding. Wait a moment and try again.",
     datosBorrados: "Your data was deleted and you’re signed out.",
