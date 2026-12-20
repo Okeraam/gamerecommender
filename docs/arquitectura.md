@@ -19,7 +19,7 @@ Las API keys viven solo en el servidor. El navegador nunca habla directamente co
 
 El español va sin prefijo y el inglés, bajo `/en`, con sus propios nombres: `/biblioteca` y `/en/library`. Las dos usan las mismas páginas, en `src/app/[idioma]/`.
 
-- **Cuál se ve.** Quien abre una dirección en español pasa al inglés si lo eligió antes o si su navegador no incluye el español. La elección se guarda un año en la cookie `idioma`, solo cuando alguien pulsa el cambio de idioma, y manda sobre el navegador. Una dirección en inglés se respeta siempre.
+- **Cuál se ve.** Quien abre una dirección en español pasa al inglés si lo eligió antes o si su navegador no pide el español o pide antes el inglés. La elección se guarda un año en la cookie `idioma`, solo cuando alguien pulsa el cambio de idioma, y manda sobre el navegador. Una dirección en inglés se respeta siempre.
 - **Cómo se decide.** Con las reglas de `next.config.ts`, sin código en cada visita. Así las páginas públicas siguen siendo estáticas.
 - **Al entrar con Steam**, el idioma viaja en la dirección de vuelta, que Steam firma.
 - **Steam** da etiquetas, descripciones y precios en el idioma de la página: en español, para México y en pesos; en inglés, para Estados Unidos y en dólares.
@@ -143,6 +143,5 @@ Según los [términos de la API](https://steamcommunity.com/dev/apiterms):
 
 ## Comprobaciones pendientes
 
-- Al publicar el inglés: que Vercel elija el idioma según el navegador igual que en local.
 - Con una cuenta que oculte solo su tiempo de juego: ver qué responde Steam, para no mostrar todo como **Sin jugar**.
 - Con una biblioteca real: revisar si las **Recomendaciones** aciertan. La comparación de modelos se hizo con la de la **Demo**.
