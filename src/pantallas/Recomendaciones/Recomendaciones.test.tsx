@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { paginaEnSteam, portadaHabitual } from "@/juegos/imagenes";
@@ -10,12 +10,15 @@ const juego = (id: number, nombre: string): Recomendacion => ({
 });
 const grupos = { tienes: [juego(1, "Uno"), juego(2, "Dos"), juego(3, "Tres")], descubrir: [juego(4, "Cuatro")] };
 const pedir = vi.fn();
+const descartar = vi.fn();
+const enEspera = [juego(9, "Nueve")];
 
 beforeEach(() => {
   pedir.mockReset();
   // Como si la persona hubiera pedido reducir movimiento: el desfile queda quieto.
   vi.stubGlobal("matchMedia", (consulta: string) => ({ matches: consulta.includes("reduce") }));
-  render(<Recomendaciones iniciales={grupos} ayuda="Ayuda" pedir={pedir} enEspera={[juego(9, "Nueve")]} />);
+  descartar.mockReset().mockResolvedValue(true);
+  render(<Recomendaciones iniciales={grupos} ayuda="Ayuda" pedir={pedir} descartar={descartar} enEspera={enEspera} />);
 });
 
 const titulo = () => screen.getByRole("heading", { level: 2 }).textContent;
@@ -55,6 +58,7 @@ test("«No me interesa» quita el juego y muestra otro, sin perder el foco", asy
   expect(boton("Dos, 2 de 2").getAttribute("aria-current")).toBe("true");
   expect(document.activeElement).toBe(boton("No me interesa"));
   expect(screen.getByRole("status").textContent).toBe("Quitaste Tres. Quedan 2");
+  expect(descartar).toHaveBeenCalledWith(3);
 });
 
 test("al quitar el último, dice cómo seguir", async () => {
@@ -65,7 +69,7 @@ test("al quitar el último, dice cómo seguir", async () => {
 });
 
 test("pide con el ajuste escrito, no se repite mientras busca y muestra lo nuevo", async () => {
-  pedir.mockResolvedValue({ tienes: [juego(7, "Siete")], descubrir: [] });
+  pedir.mockResolvedValue({ estado: "lista", grupos: { tienes: [juego(7, "Siete")], descubrir: [] } });
   await userEvent.type(screen.getByRole("textbox"), "  terror  {Enter}");
   expect(pedir).toHaveBeenCalledWith("terror");
   expect(titulo()).toBe("Buscando tu próximo juego");
@@ -73,4 +77,39 @@ test("pide con el ajuste escrito, no se repite mientras busca y muestra lo nuevo
   expect(pedir).toHaveBeenCalledOnce();
   await waitFor(() => expect(titulo()).toBe("Siete"), { timeout: 3000 });
   expect(screen.getByRole("status").textContent).toBe("Listo: 1 recomendación");
+});
+
+test("si falla, lo dice junto al campo, conserva lo anterior y deja volver a pedir", async () => {
+  pedir.mockResolvedValueOnce({ estado: "fallo", mensaje: "No entendí eso.", ayuda: "Te quedan 4" }).mockRejectedValueOnce(new Error("sin red"));
+  await userEvent.type(screen.getByRole("textbox"), "asdf{Enter}");
+  await screen.findByText("No entendí eso.");
+  expect(titulo()).toBe("Uno");
+  expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("asdf");
+  await userEvent.click(boton("Recomendar"));
+  await screen.findByText(/Revisa tu conexión/);
+  expect(boton("Recomendar").getAttribute("aria-disabled")).toBeNull();
+});
+
+test("si una sección viene vacía, enseña la otra; sin más consultas, cierra el formulario sin perder el foco", async () => {
+  pedir.mockResolvedValue({ estado: "lista", grupos: { tienes: [], descubrir: [juego(8, "Ocho")] }, ayuda: "Ya usaste tus consultas", agotado: true });
+  await userEvent.click(boton("Recomendar"));
+  await waitFor(() => expect(titulo()).toBe("Ocho"), { timeout: 3000 });
+  expect(boton("Recomendar").disabled).toBe(true);
+  expect(screen.getByText("Ya usaste tus consultas")).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole("heading", { level: 2 }));
+});
+
+test("si no se pudo guardar un «No me interesa», lo dice", async () => {
+  descartar.mockResolvedValue(false);
+  await userEvent.click(boton("No me interesa"));
+  await screen.findByText(/No se pudo guardar que Uno no te interesa/);
+});
+
+test("la primera vez solo está el formulario, hasta que se pide", async () => {
+  cleanup();
+  render(<Recomendaciones ayuda="Ayuda" pedir={pedir} enEspera={enEspera} />);
+  expect(screen.queryByRole("region", { name: "Recomendaciones" })).toBeNull();
+  pedir.mockResolvedValue({ estado: "lista", grupos });
+  await userEvent.click(boton("Recomendar"));
+  await waitFor(() => expect(titulo()).toBe("Uno"), { timeout: 3000 });
 });

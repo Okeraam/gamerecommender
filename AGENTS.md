@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). La base de datos guarda al **Jugador** y la copia de su **Biblioteca**. Falta la IA, con sus tablas. Hasta que exista la IA, las **Recomendaciones** solo aparecen en la **Demo**; con sesión no se ofrece nada que todavía no funcione.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Falta publicar la página.
 
 ## Dónde está cada cosa
 
@@ -22,8 +22,9 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
 | [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
-| [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts` y `copia.ts`, que decide cuándo volver a leerla |
-| [src/datos/](src/datos/) | Lo único que habla con la base de datos: `base.ts` (conexión), `jugadores.ts` y `bibliotecas.ts` |
+| [src/steam/](src/steam/) | Todo lo que habla con Steam: `entrada.ts`, `biblioteca.ts`, `copia.ts`, que decide cuándo volver a leerla, y `catalogo.ts`, con etiquetas, fichas y búsquedas. Las peticiones pasan por `api.ts` |
+| [src/recomendador/](src/recomendador/) | Una **Consulta** de principio a fin en `recomendar.ts`. `candidatos.ts` calcula **Gustos** y **Candidatos**, `ia.ts` pregunta y valida, `cloudflare.ts` es lo único que conoce al proveedor y `presentar.ts` prepara lo que se ve |
+| [src/datos/](src/datos/) | Lo único que habla con la base de datos: `base.ts` (conexión), `jugadores.ts`, `bibliotecas.ts`, `consultas.ts` y `uso.ts` (límites de la IA) |
 | [base-de-datos/](base-de-datos/) | Cambios de tablas en SQL, numerados. Los aplica `scripts/tablas.mjs` |
 | [src/sesion/](src/sesion/) | Cookie de sesión y dirección pública de la página |
 | [.env.example](.env.example) | Claves y configuración que necesita el servidor |
@@ -46,7 +47,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 
 - Next.js con TypeScript, en Vercel.
 - Postgres en Supabase, solo desde el servidor.
-- Cloudflare Workers AI, en su plan gratuito, para las recomendaciones. Falta elegir el modelo.
+- Gemma 4 26B en Cloudflare Workers AI, plan gratuito, para las recomendaciones.
 - Datos, portadas y precios de Steam.
 
 ## Reglas que no se rompen
@@ -96,8 +97,11 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 - El efecto del cursor va dentro de `@media (hover: hover)`, para que no se quede pegado en celular. Lo que se mueve, dentro de `prefers-reduced-motion: no-preference`.
 - Un componente nuevo se añade también a `/componentes`.
 - Lo que solo debe existir en el servidor empieza con `import "server-only"`, y sus pruebas, con `// @vitest-environment node`.
-- `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos; la IA se conectará igual.
+- `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos y **Biblioteca**, los de la IA.
 - La cuadrícula oculta los juegos que no coinciden en vez de quitarlos, y no dibuja los que están fuera de la vista. Si la cambias, compruébala con más de mil juegos.
+- Lo que responde la IA nunca se usa sin pasar por `validar`. Lo que el **Ajuste** pide evitar se quita antes de preguntarle, porque a veces lo elige igual.
+- Toda llamada a la IA va entre `apartarConsulta` y `anotarGasto`. Si la **Consulta** falla, se devuelve.
+- Para probar contra una base local hace falta un Postgres completo: PGlite mezcla las lecturas simultáneas. En las pruebas, que van de una en una, sí vale.
 - Antes de leer la hora o un valor al azar en un componente de servidor, llama a `await io()`.
 - Un archivo de `base-de-datos/` ya aplicado no se edita: se añade otro con el siguiente número. Toda tabla nueva lleva RLS activada y sin políticas.
 - La página debe funcionar si la base de datos no responde. Las funciones de `src/datos/` no lanzan: devuelven que no se pudo.

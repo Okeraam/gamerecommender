@@ -1,5 +1,6 @@
 import "server-only";
-import { IMAGENES, paginaEnSteam, portadaHabitual, type Imagen } from "@/juegos/imagenes";
+import { paginaEnSteam, portadaHabitual, type Imagen } from "@/juegos/imagenes";
+import { ClaveInvalida, direccionDeImagen, pedir, pedirFichas } from "./api";
 
 export type Juego = {
   id: number;
@@ -25,31 +26,8 @@ type Ficha = {
   assets?: { asset_url_format?: string; library_capsule?: string; library_capsule_2x?: string };
 };
 
-const API = "https://api.steampowered.com";
-/** Steam rechaza la petición si se piden 400 de golpe. */
-const FICHAS_POR_PETICION = 200;
-const PETICIONES_A_LA_VEZ = 5;
 /** Tipos de la tienda que sí son juegos: juego, demo, mod y beta. Fuera quedan programas, bandas sonoras, vídeos y DLC. */
 const JUEGOS = new Set([0, 1, 2, 12]);
-
-class ClaveInvalida extends Error {}
-
-async function pedir<T>(ruta: string, parametros: Record<string, string>, conClave: boolean): Promise<T> {
-  const url = new URL(ruta, API);
-  url.search = new URLSearchParams(parametros).toString();
-  const cabeceras = new Headers();
-  if (conClave) {
-    const clave = process.env.STEAM_API_KEY?.trim();
-    if (!clave) throw new ClaveInvalida("Falta STEAM_API_KEY en .env.local");
-    cabeceras.set("x-webapi-key", clave);
-  }
-  const respuesta = await fetch(url, { headers: cabeceras, cache: "no-store", signal: AbortSignal.timeout(15_000) });
-  if (conClave && (respuesta.status === 401 || respuesta.status === 403)) {
-    throw new ClaveInvalida(`Steam rechazó STEAM_API_KEY (${respuesta.status})`);
-  }
-  if (!respuesta.ok) throw new Error(`Steam respondió ${respuesta.status} en ${url.pathname}`);
-  return ((await respuesta.json()) as { response: T }).response;
-}
 
 function pedirJuegos(steamId: string) {
   return pedir<{ game_count?: number; games?: JuegoDeSteam[] }>(
@@ -65,46 +43,10 @@ function pedirJuegos(steamId: string) {
   );
 }
 
-async function pedirFichas(ids: number[]): Promise<Ficha[]> {
-  const pedido = {
-    ids: ids.map((appid) => ({ appid })),
-    context: { language: "spanish", country_code: "MX" },
-    data_request: { include_assets: true },
-  };
-  const { store_items } = await pedir<{ store_items?: Ficha[] }>(
-    "/IStoreBrowseService/GetItems/v1/",
-    { input_json: JSON.stringify(pedido) },
-    false,
-  );
-  return store_items ?? [];
-}
-
-/** Fichas por juego, y si se consiguieron todas. Un lote que falla no estropea los demás. */
-async function reunirFichas(ids: number[]) {
-  const lotes: number[][] = [];
-  for (let i = 0; i < ids.length; i += FICHAS_POR_PETICION) lotes.push(ids.slice(i, i + FICHAS_POR_PETICION));
-
-  const fichas = new Map<number, Ficha>();
-  let completa = true;
-  for (let i = 0; i < lotes.length; i += PETICIONES_A_LA_VEZ) {
-    const grupo = await Promise.allSettled(lotes.slice(i, i + PETICIONES_A_LA_VEZ).map(pedirFichas));
-    for (const resultado of grupo) {
-      if (resultado.status === "fulfilled") {
-        for (const ficha of resultado.value) fichas.set(ficha.id, ficha);
-      } else {
-        completa = false;
-        console.error("Steam no dio algunas fichas de juegos:", resultado.reason);
-      }
-    }
-  }
-  return { fichas, completa };
-}
-
 function portada(id: number, ficha?: Ficha): Imagen {
   const { asset_url_format: formato, library_capsule: normal, library_capsule_2x: grande } = ficha?.assets ?? {};
   if (!formato || !normal) return portadaHabitual(id);
-  const direccion = (archivo: string) => IMAGENES + formato.replace("${FILENAME}", archivo);
-  return { normal: direccion(normal), ...(grande && { grande: direccion(grande) }) };
+  return { normal: direccionDeImagen(formato, normal), ...(grande && { grande: direccionDeImagen(formato, grande) }) };
 }
 
 /** Todos los juegos del jugador, del más jugado al menos jugado. Solo lanza si nuestra clave no sirve. */
@@ -122,7 +64,7 @@ export async function leerBiblioteca(steamId: string): Promise<Biblioteca> {
     return { estado: "sin-respuesta" };
   }
 
-  const { fichas, completa } = await reunirFichas(juegos.map((juego) => juego.appid));
+  const { fichas, completa } = await pedirFichas<Ficha>(juegos.map((juego) => juego.appid), { include_assets: true });
   const lista = juegos
     .filter(({ appid }) => {
       const ficha = fichas.get(appid);

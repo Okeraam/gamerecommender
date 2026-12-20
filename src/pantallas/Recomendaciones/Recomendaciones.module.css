@@ -36,3 +36,4 @@
   .pasa { width: 96px; }
   .flechas { display: none; }
 }
+.aviso { max-width: var(--ancho-texto); margin-top: var(--e-16); }

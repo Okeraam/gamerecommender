@@ -229,7 +229,9 @@ Es la **Demo**. Se ve igual que la página con sesión, pero avisa de que la **B
 
 ### Con sesión
 
-El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca**, en ese orden. Al volver, se muestran las últimas **Recomendaciones**. Mientras no exista la IA, solo están el menú y la **Biblioteca**.
+El menú, el formulario de **Ajuste**, las **Recomendaciones** y la **Biblioteca**, en ese orden. Al volver, se muestran las últimas **Recomendaciones**. Quien aún no ha pedido ninguna ve solo el formulario sobre la **Biblioteca**.
+
+Mientras la IA elige, las portadas más jugadas esperan quietas y en gris. El desfile empieza cuando llega la respuesta. Si algo falla, el motivo aparece bajo el campo y se conserva lo que había.
 
 Bajo el título de la **Biblioteca** va cuándo se leyó, con "Actualizar" al lado. En el menú, junto a la cuenta, el icono de salir.
 

@@ -2,7 +2,7 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** ya se puede entrar con Steam y ver, buscar y filtrar la biblioteca. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Falta la IA, así que con tu cuenta todavía no aparecen recomendaciones.
+**Estado:** ya se puede entrar con Steam, ver, buscar y filtrar la biblioteca, y pedir recomendaciones a la IA. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Todavía no está publicada: hay que ejecutarla en tu computadora.
 
 ## Ver el prototipo
 
@@ -15,7 +15,7 @@ No hay que instalar nada. El prototipo no se conecta a Steam ni a ninguna IA: la
 
 Necesitas Node.js 24.15 o posterior y una [API key de Steam](https://steamcommunity.com/dev/apikey).
 
-1. Copia `.env.example` como `.env.local` y rellénalo. El archivo explica cada valor. La base de datos es opcional: sin ella no se guarda nada entre reinicios.
+1. Copia `.env.example` como `.env.local` y rellénalo. El archivo explica cada valor. Sin base de datos o sin Cloudflare se puede ver la biblioteca, pero no pedir recomendaciones.
 2. Ejecuta:
 
    ```
@@ -24,7 +24,7 @@ Necesitas Node.js 24.15 o posterior y una [API key de Steam](https://steamcommun
    npm run dev
    ```
 
-   `npm run tablas` crea las tablas la primera vez. Sáltalo si no usas base de datos.
+   `npm run tablas` crea las tablas la primera vez. Vuelve a ejecutarlo cuando haya cambios de tablas.
 
 3. Abre `http://localhost:3000` y entra con Steam. Para ver tus juegos, tu perfil y los detalles de los juegos deben ser públicos en Steam.
 

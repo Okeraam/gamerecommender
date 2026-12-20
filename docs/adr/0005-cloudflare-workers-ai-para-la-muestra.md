@@ -12,6 +12,6 @@ Reemplaza al [ADR 0004](0004-claude-haiku-como-ia.md). El proyecto es una muestr
 ## Consequences
 
 - El límite total pasa a ser diario y compartido entre todos. El tope de 10 USD al mes deja de aplicarse mientras no haya un proveedor de pago.
-- El modelo concreto se elige comparando varios con una biblioteca real. Con 12,000 tokens de entrada y 3,000 de salida, calculamos unas 50 consultas al día con Gemma 4 26B y unas 17 con gpt-oss-120b.
+- El modelo es Gemma 4 26B, sin razonar. Lo eligió el dueño tras comparar cuatro con la biblioteca de la **Demo**. Gasta entre 60 y 100 neuronas por consulta, así que alcanza para unas 100 al día entre todos. gpt-oss-120b escribe **Motivos** más ricos, pero gasta unas 400, tarda el doble y da por jugados juegos que no lo están.
 - Cloudflare no garantiza que la respuesta respete el esquema pedido: la página la valida siempre y reintenta una vez.
 - Cloudflare dice que no entrena modelos con lo que recibe. No encontramos límites de edad en sus condiciones para desarrolladores, pero se mantienen las protecciones para menores.

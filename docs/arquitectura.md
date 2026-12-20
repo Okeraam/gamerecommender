@@ -1,6 +1,6 @@
 # Arquitectura
 
-Están programadas las pantallas, la entrada con Steam, la lectura de la **Biblioteca** y la base de datos con lo que eso necesita. La IA y sus tablas son diseño propuesto. Última actualización: 18 de diciembre de 2026.
+Están programadas las pantallas, la entrada con Steam, la lectura de la **Biblioteca**, la base de datos y las **Recomendaciones**. Falta publicar la página. Última actualización: 19 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -10,7 +10,7 @@ Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 |---|---|---|
 | Página y servidor | Next.js con TypeScript en Vercel | Un solo proyecto |
 | Base de datos | Postgres en Supabase, plan gratuito | Últimas **Recomendaciones**, **Descartados**, copias temporales y contadores de uso |
-| IA | Cloudflare Workers AI, plan gratuito ([ADR 0005](adr/0005-cloudflare-workers-ai-para-la-muestra.md)) | Interpretar el **Ajuste**, elegir juegos y escribir **Motivos** |
+| IA | Gemma 4 26B en Cloudflare Workers AI, plan gratuito ([ADR 0005](adr/0005-cloudflare-workers-ai-para-la-muestra.md)) | Interpretar el **Ajuste**, elegir juegos y escribir **Motivos** |
 | Datos de juegos | Steam | **Biblioteca**, **Catálogo**, etiquetas, reseñas, precios y portadas |
 
 Las API keys viven solo en el servidor. El navegador nunca habla directamente con la API de Steam ni con la de la IA.
@@ -49,12 +49,13 @@ Si la base de datos no responde, la copia vive en la memoria del servidor, se pi
 
 1. **Revisar los límites.** El servidor aparta una consulta del límite diario y su costo máximo del total gratuito del día antes de llamar a la IA. Así, dos consultas simultáneas no pueden rebasarlos.
 2. **Leer la Biblioteca** desde la copia temporal o desde Steam.
-3. **Calcular los Gustos.** Cada etiqueta suma según las horas de los juegos que la tienen. Las horas se suavizan para que un juego con 2,000 horas no tape a los demás, y lo jugado recientemente pesa más.
-4. **Interpretar el Ajuste, si lo hay.** Una llamada breve a la IA lo convierte en etiquetas de Steam. Sin este paso, quien pida "algo de terror" solo vería terror si ya estuviera en sus **Gustos**.
+3. **Calcular los Gustos.** Cada etiqueta suma según las horas de los juegos que la tienen. Las horas se suavizan para que un juego con 2,000 horas no tape a los demás, y las etiquetas que lleva casi toda la **Biblioteca** pesan menos. No se tiene en cuenta cuándo se jugó.
+4. **Interpretar el Ajuste, si lo hay.** Una llamada breve a la IA lo convierte en etiquetas de Steam que buscar y que evitar. Las sexuales no se le ofrecen. Sin este paso, quien pida "algo de terror" solo vería terror si ya estuviera en sus **Gustos**.
 5. **Reunir Candidatos**, hasta 40 por sección:
    - **Ya lo tienes**: juegos **Sin jugar** o **Apenas probados** de la **Biblioteca**.
-   - **Por descubrir**: juegos del **Catálogo** buscados por etiquetas, sin los que ya están en la **Biblioteca**.
-   - En ambos casos se quitan los **Descartados**, lo recomendado en las últimas consultas y los juegos con contenido sexual explícito.
+   - **Por descubrir**: juegos del **Catálogo** buscados con hasta 12 combinaciones de etiquetas, sin los que ya están en la **Biblioteca** ni los que tienen menos de 200 reseñas.
+   - En ambos casos se quitan los **Descartados**, lo que el **Ajuste** pide evitar y los juegos con contenido sexual explícito: los avisos 3 y 4 de Steam y la etiqueta Hentai.
+   - Lo recomendado en las últimas consultas solo vuelve si quedan menos de 10.
 6. **Pedir la elección a la IA**, que responde en JSON con el juego, la sección y el **Motivo**.
 7. **Validar.** Se elimina cualquier juego que no estuviera entre los **Candidatos**, los repetidos y los que sobren. Los **Motivos** demasiado largos se recortan.
 8. **Guardar y mostrar.**
@@ -70,14 +71,15 @@ Nunca recibe el nombre ni el SteamID. El **Ajuste** se trata como un dato y no c
 ## Uso de Cloudflare Workers AI
 
 - Se llama por HTTPS desde el servidor, con `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`. No hace falta alojar la página en Cloudflare.
-- El modelo se elige por configuración. Falta decidirlo con pruebas.
+- El modelo es `@cf/google/gemma-4-26b-a4b-it`, con el razonamiento apagado: razonando tardó entre 1 y 2 minutos. Está escrito en `src/recomendador/cloudflare.ts`, lo único que conoce al proveedor.
+- Una **Consulta** tarda entre 10 y 20 segundos y gasta entre 60 y 100 neuronas. Se apartan 250 y después se anota lo real. El total propio es de 9,500, para dejar margen.
 - La parte gratuita es de 10,000 neuronas al día para toda la cuenta y se renueva a las 00:00 UTC. Al agotarse llega el error 3036, que la página trata como un caso previsto.
 - La respuesta puede no respetar el esquema pedido. Se valida siempre y se reintenta una vez.
-- Estimamos unos 12,000 tokens de entrada y 3,000 de salida por **Consulta**.
+- Todo debe caber en 52 segundos, porque Vercel corta a los 60.
 
 ## Base de datos
 
-Se usa Supabase. Tiene tres tablas: `jugadores`, `cuentas` y `bibliotecas`. Las de **Consultas**, **Descartados**, uso de la IA y fichas de juegos llegan con la IA.
+Se usa Supabase. Tiene seis tablas: `jugadores`, `cuentas`, `bibliotecas`, `consultas`, `descartados` y `uso_de_ia`. Las fichas de los juegos no se guardan: Steam responde a 12 búsquedas en menos de un segundo.
 
 - Solo el servidor se conecta, directamente a Postgres. El navegador no usa Supabase, así que no hacen falta sus API keys.
 - La sesión sigue siendo la propia, con Steam. No se usa Supabase Auth.
@@ -85,7 +87,7 @@ Se usa Supabase. Tiene tres tablas: `jugadores`, `cuentas` y `bibliotecas`. Las 
 - Hay una sola dirección, la del *transaction pooler*, para la página y para los cambios de tablas. Está pensada para servidores como los de Vercel y no admite sentencias preparadas. La conexión directa no sirve en redes sin IPv6, como la del dueño.
 - Cada cambio de tablas es un archivo SQL numerado en [`base-de-datos/`](../base-de-datos/). `npm run tablas` aplica los que falten y los apunta en `cambios_de_tablas`.
 - Los datos de quien lleva 12 meses sin entrar se borran cuando entra cualquier otro **Jugador**.
-- Al borrar los datos, el contador diario de la IA deberá conservarse hasta el día siguiente sin el SteamID a la vista. Si no, bastaría con borrar y volver a entrar para tener más **Consultas**.
+- `uso_de_ia` no está ligada al **Jugador** y sobrevive al borrado de sus datos. Si no, bastaría con borrar y volver a entrar para tener más **Consultas**. Guarda un código calculado con `SESION_CLAVE`, no el SteamID, y se vacía con la primera **Consulta** de otro día.
 
 ## Modelo de datos
 
@@ -94,10 +96,9 @@ Se usa Supabase. Tiene tres tablas: `jugadores`, `cuentas` y `bibliotecas`. Las 
 | Jugador | Identificador interno, fecha de alta y última entrada | Hasta que lo borre |
 | Cuenta | **Plataforma** y su identificador, ligados al Jugador | Hasta que lo borre |
 | Copia de la Biblioteca | Juegos, minutos jugados y fecha de lectura | 24 horas; se conserva la última solo si Steam falla |
-| Juego | **Plataforma**, identificador, nombre, etiquetas, reseñas y portada | Se renueva periódicamente |
-| Consulta | Fecha, **Ajuste** y sus **Recomendaciones** | Las 10 últimas |
-| Descartado | Jugador y juego | Hasta que lo quite o borre sus datos |
-| Uso de IA | Consultas por Jugador y día, y total del día | Lo necesario para aplicar los límites |
+| Consulta | Fecha, **Ajuste** y sus **Recomendaciones** | Las 10 últimas. El precio deja de mostrarse al día siguiente |
+| Descartado | Jugador y juego | Hasta que borre sus datos |
+| Uso de IA | Consultas por Jugador y día, y total del día | El día en curso |
 
 Cada juego y cada cuenta llevan su **Plataforma**. Al añadir otra, no hay que cambiar el resto del modelo. Reconocer que un juego de Steam y uno de Xbox son el mismo queda para esa fase.
 
@@ -111,7 +112,7 @@ Cada juego y cada cuenta llevan su **Plataforma**. Al añadir otra, no hay que c
 | Los **Motivos** inventan datos | Dar datos reales en los **Candidatos** y pedir que no se citen cifras que no estén ahí |
 | La duración no aparece en los datos de Steam que revisamos, así que "algo corto" es una estimación de la IA | No mostrar horas de duración. Evaluar una fuente especializada más adelante |
 | Supabase [pausa los proyectos gratuitos](https://supabase.com/pricing) tras una semana sin actividad y no les hace copias de seguridad | Que entrar y ver la **Biblioteca** funcionen aunque la base de datos no responda. Decidir antes de publicar cómo evitar la pausa |
-| La IA elegida deja de estar disponible o sale cara | Elegir el modelo por configuración y aislar al proveedor en un solo módulo |
+| La IA elegida deja de estar disponible o sale cara | Aislar el modelo y al proveedor en un solo módulo |
 
 ## Obligaciones con Steam
 
@@ -124,7 +125,5 @@ Según los [términos de la API](https://steamcommunity.com/dev/apiterms):
 
 ## Comprobaciones pendientes
 
-- Confirmar que llegan también los minutos recientes y la última vez que se jugó. Que aparecen todos los juegos ya se comprobó con una cuenta real.
 - Con una cuenta que oculte solo su tiempo de juego: ver qué responde Steam, para no mostrar todo como **Sin jugar**.
-- Con una biblioteca real: medir la calidad de los **Motivos** en español, el tiempo y las neuronas que gastan varios modelos de Cloudflare.
-- Confirmar qué avisos de contenido de Steam corresponden a contenido sexual explícito.
+- Con una biblioteca real: revisar si las **Recomendaciones** aciertan. La comparación de modelos se hizo con la de la **Demo**.

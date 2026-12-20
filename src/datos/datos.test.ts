@@ -4,6 +4,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { Juego } from "@/steam/biblioteca";
 import { borrarCopia, caducarCopia, guardarCopia, leerCopia } from "./bibliotecas";
+import type { GruposGuardados } from "@/recomendador/presentar";
+import { guardarConsulta, guardarDescartado, leerHistorial } from "./consultas";
+import { anotarGasto, apartarConsulta, consultasQueQuedan, devolverConsulta, marcarAgotada, type Apartada } from "./uso";
 import { borrarJugador, registrarEntrada, sigueRegistrado } from "./jugadores";
 
 // Un Postgres de verdad, en memoria, con los mismos archivos que se aplican en Supabase.
@@ -28,7 +31,8 @@ afterAll(() => base.close());
 beforeEach(async () => {
   estado.caida = false;
   vi.spyOn(console, "error").mockImplementation(() => {});
-  await base.exec("delete from jugadores");
+  vi.stubEnv("SESION_CLAVE", "una-clave-de-prueba-de-32-caracteres");
+  await base.exec("delete from jugadores; delete from uso_de_ia");
 });
 
 test("todas las tablas están cerradas a la API pública de Supabase", async () => {
@@ -90,4 +94,69 @@ test("si la base de datos no responde, lo dice sin romper la página", async () 
   expect(await leerCopia(ID)).toEqual({ estado: "sin-respuesta" });
   expect(await guardarCopia(ID, JUEGOS, Date.now())).toBe(false);
   expect(await borrarJugador(ID)).toBe(false);
+  expect(await leerHistorial(ID)).toBeNull();
+  expect(await guardarDescartado(ID, 1)).toBe(false);
+  expect(await consultasQueQuedan(ID)).toBeNull();
+  expect(await apartarConsulta(ID, 1)).toEqual({ estado: "sin-respuesta" });
+});
+
+const grupos = (id: number): GruposGuardados => ({ tienes: [{ id, nombre: "«ñ» '", motivo: "m", imagen: { normal: "n" }, avisos: [] }], descubrir: [] });
+const apartar = async (steamId = ID, reserva = 100) => (await apartarConsulta(steamId, reserva)) as Apartada;
+const gastado = async () => (await base.query<{ neuronas: number }>("select neuronas from uso_de_ia where quien = 'total'")).rows[0].neuronas;
+
+test("conserva las 10 últimas Consultas y los Descartados, y los borra con el jugador", async () => {
+  await registrarEntrada(ID);
+  await registrarEntrada(OTRO);
+  await guardarConsulta(OTRO, "", grupos(99));
+  for (let i = 1; i <= 12; i++) await guardarConsulta(ID, "algo corto", grupos(i));
+  await guardarDescartado(ID, 620);
+  await guardarDescartado(ID, 620);
+  const historial = await leerHistorial(ID);
+  expect(historial?.consultas.map(({ recomendaciones }) => recomendaciones.tienes[0].id)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3]);
+  expect(await contar("consultas")).toBe(11);
+  expect(historial?.consultas[0].recomendaciones).toEqual(grupos(12));
+  expect(historial?.descartados).toEqual(new Set([620]));
+  await borrarJugador(ID);
+  expect([await contar("consultas"), await contar("descartados")]).toEqual([1, 0]);
+});
+
+test("cada jugador tiene 5 Consultas al día, y borrar sus datos no le da más", async () => {
+  await registrarEntrada(ID);
+  expect(await consultasQueQuedan(ID)).toBe(5);
+  for (const quedan of [4, 3, 2, 1, 0]) expect(await apartar()).toMatchObject({ estado: "apartada", quedan });
+  expect(await apartarConsulta(ID, 100)).toEqual({ estado: "limite" });
+  await borrarJugador(ID);
+  await registrarEntrada(ID);
+  expect(await consultasQueQuedan(ID)).toBe(0);
+  expect((await apartar(OTRO)).estado).toBe("apartada");
+  expect(JSON.stringify((await base.query("select * from uso_de_ia")).rows)).not.toContain(ID);
+});
+
+test("lo que falla no gasta la Consulta, pero no se puede repetir sin fin", async () => {
+  for (let i = 0; i < 15; i++) {
+    const apartada = await apartar();
+    expect(apartada.estado).toBe("apartada");
+    await devolverConsulta(apartada);
+  }
+  expect(await apartarConsulta(ID, 100)).toEqual({ estado: "limite" });
+  expect(await consultasQueQuedan(ID)).toBe(0);
+});
+
+test("al llegar al total del día nadie puede pedir, y no le cuenta a quien lo intentó", async () => {
+  const primera = await apartar(ID, 250);
+  await anotarGasto(primera, 94.2);
+  expect(await gastado()).toBe(95);
+  expect(await apartarConsulta(OTRO, 9_406)).toEqual({ estado: "agotada" });
+  expect(await consultasQueQuedan(OTRO)).toBe(5);
+  expect(await gastado()).toBe(95);
+  await marcarAgotada(primera);
+  expect(await apartarConsulta(OTRO, 1)).toEqual({ estado: "agotada" });
+});
+
+test("al día siguiente se empieza de cero y se borra lo anterior", async () => {
+  for (let i = 0; i < 5; i++) await apartar();
+  await base.exec("update uso_de_ia set dia = dia - 1");
+  expect(await consultasQueQuedan(ID)).toBe(5);
+  expect(await apartar()).toMatchObject({ quedan: 4 });
+  expect(await contar("uso_de_ia")).toBe(2);
 });

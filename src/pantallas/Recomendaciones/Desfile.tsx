@@ -9,8 +9,8 @@ type Juego = { id: number; nombre: string; imagen: Imagen };
 type Props = {
   /** Portadas que pasan de largo. */
   pasan: Juego[];
-  /** Portadas sobre las que frena. */
-  elegidas: Juego[];
+  /** Portadas sobre las que frena. Mientras faltan, las demás esperan quietas. */
+  elegidas?: Juego[];
   alTerminar: () => void;
 };
 
@@ -22,6 +22,7 @@ export function Desfile({ pasan, elegidas, alTerminar }: Props) {
   const terminar = useEffectEvent(alTerminar);
 
   useEffect(() => {
+    if (!elegidas) return;
     let sigue = true;
 
     async function mover(caja: HTMLElement) {
@@ -43,12 +44,12 @@ export function Desfile({ pasan, elegidas, alTerminar }: Props) {
 
     if (fila.current) void mover(fila.current);
     return () => { sigue = false; };
-  }, [pasan.length]);
+  }, [pasan.length, elegidas]);
 
   return (
     <div className={estilos.desfile} aria-hidden="true">
       <div ref={fila} className={estilos.fila}>
-        {[...pasan, ...elegidas].map(({ id, nombre, imagen }, i) => (
+        {[...pasan, ...(elegidas ?? [])].map(({ id, nombre, imagen }, i) => (
           <div key={`${i}-${id}`} className={estilos.pasa}>
             <Portada nombre={nombre} imagen={imagen} estado="sin-jugar" ancho="116px" inmediata />
           </div>

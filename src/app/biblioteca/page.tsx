@@ -5,20 +5,27 @@ import { Aviso } from "@/componentes/Aviso/Aviso";
 import { EnlaceBoton } from "@/componentes/Boton/EnlaceBoton";
 import { BotonIcono } from "@/componentes/BotonIcono/BotonIcono";
 import { Cuenta } from "@/componentes/Cuenta/Cuenta";
+import { leerHistorial } from "@/datos/consultas";
+import { consultasQueQuedan } from "@/datos/uso";
 import { textoDeLectura } from "@/juegos/textos";
 import { Marco } from "@/pantallas/Marco/Marco";
 import { EsperaDeBiblioteca } from "@/pantallas/VistaDeBiblioteca/EsperaDeBiblioteca";
+import { Recomendaciones } from "@/pantallas/Recomendaciones/Recomendaciones";
 import { VistaDeBiblioteca } from "@/pantallas/VistaDeBiblioteca/VistaDeBiblioteca";
+import { textoDeAyuda } from "@/recomendador/mensajes";
+import { presentar } from "@/recomendador/presentar";
 import { leerSesion } from "@/sesion/sesion";
 import { bibliotecaGuardada, nombreGuardado } from "@/steam/copia";
-import { actualizarBiblioteca, salir } from "./acciones";
+import { actualizarBiblioteca, descartarJuego, pedirRecomendaciones, salir } from "./acciones";
 import { BorrarDatos } from "./BorrarDatos";
 import { BotonDeAccion } from "./BotonDeAccion";
 import estilos from "./biblioteca.module.css";
 
 export const metadata: Metadata = { title: "Biblioteca", robots: { index: false } };
 
-/** Las recomendaciones irán encima de la Biblioteca cuando exista la IA. Hasta entonces, aquí no se ofrecen. */
+/** Una Consulta puede tardar casi un minuto. Vale también para las acciones de esta página. */
+export const maxDuration = 60;
+
 export default function PaginaDeBiblioteca() {
   return <Suspense fallback={<EsperaDeBiblioteca />}><BibliotecaDelJugador /></Suspense>;
 }
@@ -26,14 +33,16 @@ export default function PaginaDeBiblioteca() {
 async function BibliotecaDelJugador() {
   const steamId = await leerSesion();
   if (!steamId) redirect("/");
-  const [nombre, biblioteca] = await Promise.all([nombreGuardado(steamId), bibliotecaGuardada(steamId)]);
+  const [nombre, biblioteca, historial, quedan] = await Promise.all([
+    nombreGuardado(steamId), bibliotecaGuardada(steamId), leerHistorial(steamId), consultasQueQuedan(steamId),
+  ]);
   const pie = <PieDeSesion nombre={nombre ?? "Tu cuenta de Steam"} />;
 
   switch (biblioteca.estado) {
-    case "lista":
+    case "lista": {
+      const ultima = historial?.consultas[0];
       return (
         <VistaDeBiblioteca
-          titulo="h1"
           juegos={biblioteca.juegos}
           pie={pie}
           detalle={<><p>{textoDeLectura(biblioteca.leida)}</p><Releer>Actualizar</Releer></>}
@@ -43,8 +52,19 @@ async function BibliotecaDelJugador() {
             <Aviso tipo="informa">Steam no dio todos los datos. Puede faltar alguna portada o aparecer algo que no es un juego.</Aviso>
           )}
           final={<BorrarDatos />}
-        />
+        >
+          <h1 className="oculto">Tus juegos y recomendaciones</h1>
+          <Recomendaciones
+            iniciales={historial && ultima && presentar(ultima.recomendaciones, { juegos: biblioteca.juegos, descartados: historial.descartados, fecha: ultima.fecha })}
+            ayuda={textoDeAyuda(quedan)}
+            agotado={quedan === 0}
+            pedir={pedirRecomendaciones}
+            descartar={descartarJuego}
+            enEspera={biblioteca.juegos.slice(0, 16).map(({ id, nombre, imagen }) => ({ id, nombre, imagen }))}
+          />
+        </VistaDeBiblioteca>
       );
+    }
     case "privada":
       return (
         <SinJuegos pie={pie} extra={<EnlaceBoton href="https://steamcommunity.com/my/edit/settings" variante="borde" nuevaPestana>Abrir mi privacidad en Steam</EnlaceBoton>}>

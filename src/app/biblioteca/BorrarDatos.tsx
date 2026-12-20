@@ -18,7 +18,7 @@ export function BorrarDatos() {
       <dialog ref={ventana} className={estilos.ventana} aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-texto`}>
         <h2 id={`${id}-titulo`} className={estilos.titulo}>¿Borrar tus datos?</h2>
         <p id={`${id}-texto`} className={estilos.texto}>
-          Se borra todo lo que esta página guarda de ti y se cierra tu sesión en todos tus dispositivos. No se puede deshacer. Tu cuenta de Steam y tus juegos no cambian.
+          Se borra todo lo que esta página guarda de ti y se cierra tu sesión en todos tus dispositivos. No se puede deshacer. Solo se conserva, hasta el día siguiente, cuántas consultas hiciste hoy, sin guardar quién eres. Tu cuenta de Steam y tus juegos no cambian.
         </p>
         {fallo && <Aviso tipo="bloquea">{fallo}</Aviso>}
         <form action={borrar} className={estilos.acciones}>

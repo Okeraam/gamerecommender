@@ -142,7 +142,7 @@ async function pedir() {
   $("#aviso").textContent = "Buscando recomendaciones";
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   $("#titulo").textContent = "Buscando tu próximo juego";
-  $("#motivo").textContent = "Reviso lo que ya jugaste, lo que tienes pendiente y la tienda de Steam.";
+  $("#motivo").textContent = "Una IA revisa lo que ya jugaste, lo que tienes pendiente y la tienda de Steam.";
   ponerFondo(null); zona.classList.add("esperando");
   const elegidos = recomendaciones[grupo].map((r) => r[0]);
   const paso = juegos.filter((j) => !elegidos.includes(j.id)).slice(0, 16).map((j) => j.id);
@@ -172,8 +172,8 @@ function abrir(inicio) {
   document.body.dataset.pantalla = PANTALLAS.includes(pantalla) ? pantalla : PANTALLAS[0];
   document.body.dataset.fondo = enlace.get("fondo") === "portada" ? "portada" : "normal"; // portada: juego sin imagen panorámica
   $("#ajuste-ayuda").textContent = document.body.dataset.pantalla === "ejemplo"
-    ? "Este ejemplo ya está preparado: no usa la IA ni gasta consultas."
-    : "Responde una IA y puede equivocarse. Te quedan 4 consultas hoy.";
+    ? "Es un ejemplo de prueba."
+    : "Te quedan 4 consultas hoy.";
   if (inicio || enlace.has("grupo") || enlace.has("juego")) {
     grupo = enlace.get("grupo") === "descubrir" ? "descubrir" : "tienes";
     pintarTira();

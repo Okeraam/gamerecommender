@@ -14,3 +14,6 @@ export type Recomendacion = {
 
 export type Grupo = "tienes" | "descubrir";
 export type Grupos = Record<Grupo, Recomendacion[]>;
+
+/** Lo que pasó al pedir. `ayuda` reemplaza al texto bajo el campo y `agotado` indica que hoy no puede pedir más. */
+export type Respuesta = { ayuda?: string; agotado?: boolean } & ({ estado: "lista"; grupos: Grupos } | { estado: "fallo"; mensaje: string });

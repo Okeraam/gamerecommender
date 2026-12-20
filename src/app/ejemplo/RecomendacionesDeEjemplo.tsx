@@ -11,8 +11,8 @@ export function RecomendacionesDeEjemplo() {
   return (
     <Recomendaciones
       iniciales={RECOMENDACIONES_DE_EJEMPLO}
-      ayuda="Este ejemplo ya está preparado: no usa la IA ni gasta consultas."
-      pedir={async () => RECOMENDACIONES_DE_EJEMPLO}
+      ayuda="Es un ejemplo de prueba."
+      pedir={async () => ({ estado: "lista", grupos: RECOMENDACIONES_DE_EJEMPLO })}
       enEspera={enEspera}
     />
   );
