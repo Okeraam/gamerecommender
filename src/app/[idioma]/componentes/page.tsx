@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Aviso } from "@/componentes/Aviso/Aviso";
 import { Boton } from "@/componentes/Boton/Boton";
@@ -6,6 +7,7 @@ import { EnlaceBoton } from "@/componentes/Boton/EnlaceBoton";
 import { BotonIcono } from "@/componentes/BotonIcono/BotonIcono";
 import { BotonSteam } from "@/componentes/BotonSteam/BotonSteam";
 import { Buscador } from "@/componentes/Buscador/Buscador";
+import { CambioDeIdioma } from "@/componentes/CambioDeIdioma/CambioDeIdioma";
 import { Campo } from "@/componentes/Campo/Campo";
 import { Cuenta } from "@/componentes/Cuenta/Cuenta";
 import { Datos } from "@/componentes/Datos/Datos";
@@ -14,6 +16,7 @@ import { Icono, type NombreDeIcono } from "@/componentes/Icono/Icono";
 import { Pestana } from "@/componentes/Pestana/Pestana";
 import { PortadaDeBiblioteca } from "@/componentes/Portada/PortadaDeBiblioteca";
 import { PortadaDeCarrusel } from "@/componentes/Portada/PortadaDeCarrusel";
+import { leerIdioma } from "@/idiomas/servidor";
 import { paginaEnSteam, portadaHabitual } from "@/juegos/imagenes";
 import estilos from "./componentes.module.css";
 
@@ -34,7 +37,9 @@ function Muestra({ estado, ancho, children }: { estado: string; ancho?: string; 
   return <div className={estilos.muestra}><div className={ancho}>{children}</div><small>{estado}</small></div>;
 }
 
-export default function PaginaDeComponentes() {
+/** Para quien programa: solo está en español. */
+export default async function PaginaDeComponentes() {
+  if ((await leerIdioma()) !== "es") notFound();
   return (
     <main className={estilos.pagina}>
       <h1 className={estilos.titulo}>Componentes</h1>
@@ -64,7 +69,8 @@ export default function PaginaDeComponentes() {
           <Muestra estado="Desactivado"><BotonIcono icono="anterior" nombre="Juego anterior" disabled /></Muestra>
         </Fila>
         <Fila nombre="Entrar con Steam">
-          <Muestra estado="Imagen oficial, sin modificar"><BotonSteam href="#" /></Muestra>
+          <Muestra estado="Imagen oficial, sin modificar"><BotonSteam /></Muestra>
+          <Muestra estado="Cambio de idioma"><CambioDeIdioma pagina="inicio" /></Muestra>
         </Fila>
       </Seccion>
 

@@ -6,7 +6,6 @@ import { verificarEntrada } from "@/steam/entrada";
 import { GET as empezar } from "./route";
 import { GET as volver } from "./vuelta/route";
 
-vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), connection: async () => {} }));
 vi.mock("@/sesion/sesion", () => ({ abrirSesion: vi.fn() }));
 vi.mock("@/steam/entrada", async (original) => ({ ...(await original<typeof import("@/steam/entrada")>()), verificarEntrada: vi.fn() }));
 const verificar = vi.mocked(verificarEntrada);
@@ -20,10 +19,11 @@ beforeEach(() => {
 
 const vuelta = (consulta: string, cookie?: string, servidor = "http://localhost:3000") =>
   volver(new NextRequest(`${servidor}/entrar/vuelta?${consulta}`, { headers: cookie ? { cookie: `entrada=${cookie}` } : {} }));
+const empezarEn = (consulta = "") => empezar(new NextRequest(`http://localhost:3000/entrar${consulta}`));
 const destino = (respuesta: Response) => respuesta.headers.get("location");
 
 test("manda a Steam y guarda en el navegador el mismo código que va en la vuelta", async () => {
-  const respuesta = await empezar();
+  const respuesta = await empezarEn();
   const direccion = new URL(destino(respuesta)!);
   const estado = new URL(direccion.searchParams.get("openid.return_to")!).searchParams.get("estado");
   expect(direccion.host).toBe("steamcommunity.com");
@@ -50,6 +50,16 @@ test("comprueba la vuelta con la dirección configurada, no con la que diga la p
   const respuesta = await vuelta("estado=abc&openid.mode=id_res", "abc", "https://falso.example");
   expect(verificar.mock.calls[0][1].href).toBe("http://localhost:3000/entrar/vuelta?estado=abc");
   expect(destino(respuesta)).toBe("http://localhost:3000/?entrada=rechazada");
+});
+
+test("quien entra desde la página en inglés vuelve a ella", async () => {
+  const direccion = new URL(destino(await empezarEn("?idioma=en"))!);
+  expect(new URL(direccion.searchParams.get("openid.return_to")!).searchParams.get("idioma")).toBe("en");
+  verificar.mockResolvedValue(ID);
+  expect(destino(await vuelta("estado=abc&idioma=en&openid.mode=id_res", "abc"))).toBe("http://localhost:3000/en/library");
+  expect(verificar.mock.calls[0][1].href).toBe("http://localhost:3000/entrar/vuelta?estado=abc&idioma=en");
+  expect(destino(await vuelta("estado=abc&idioma=en&openid.mode=id_res", "otro"))).toBe("http://localhost:3000/en?entrada=rechazada");
+  expect(destino(await vuelta("estado=abc&idioma=//malo.example&openid.mode=cancel", "abc"))).toBe("http://localhost:3000/");
 });
 
 test("cancelar en Steam no es un error", async () => {

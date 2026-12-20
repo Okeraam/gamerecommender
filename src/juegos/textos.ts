@@ -1,10 +1,9 @@
-const numero = new Intl.NumberFormat("es-MX");
+import type { Idioma } from "@/idiomas/idiomas";
+import { textosDe } from "@/idiomas/textos";
 
-export const textoDeTotal = (total: number) => (total === 1 ? "1 juego" : `${numero.format(total)} juegos`);
-
-export function textoDeLectura(leida: number, ahora = Date.now()): string {
+export function textoDeLectura(leida: number, idioma: Idioma, ahora = Date.now()): string {
+  const t = textosDe(idioma).biblioteca;
   const horas = Math.floor((ahora - leida) / 3_600_000);
-  if (horas < 1) return "Actualizada hace menos de una hora";
-  if (horas >= 48) return `Actualizada hace ${numero.format(Math.floor(horas / 24))} días`;
-  return `Actualizada hace ${horas} ${horas === 1 ? "hora" : "horas"}`;
+  if (horas < 1) return t.haceMenosDeUnaHora;
+  return horas >= 48 ? t.haceDias(Math.floor(horas / 24)) : t.haceHoras(horas);
 }

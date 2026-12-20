@@ -1,9 +1,12 @@
+import type { Idioma } from "@/idiomas/idiomas";
 import type { Imagen } from "./imagenes";
 
 export type Recomendacion = {
   id: number;
   nombre: string;
   motivo: string;
+  /** Idioma del Motivo, solo si se pidió en uno distinto del de la página. */
+  idioma?: Idioma;
   /** Precio, reseñas o avisos de contenido. */
   datos: string[];
   enlace: string;

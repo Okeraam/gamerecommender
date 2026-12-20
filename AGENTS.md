@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`), **Biblioteca** (`/biblioteca`) y `/privacidad`. Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Está publicada en https://gamerecommender-one.vercel.app, y cada cambio en `main` se publica solo.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`), **Biblioteca** (`/biblioteca`) y `/privacidad`. Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Está en español y en inglés (`/en`). Está publicada en https://gamerecommender-one.vercel.app, y cada cambio en `main` se publica solo.
 
 ## Dónde está cada cosa
 
@@ -18,7 +18,8 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [docs/arquitectura.md](docs/arquitectura.md) | Piezas, pasos de una consulta, modelo de datos, riesgos y obligaciones con Steam |
 | [docs/guia-de-estilos.md](docs/guia-de-estilos.md) | Color, letra, espacio, movimiento, componentes y pantallas |
 | [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
-| [src/app/](src/app/) | Páginas, rutas de entrada (`entrar/`), la limpieza diaria (`tareas/diaria`), `valores.css` con los valores de diseño y `global.css` |
+| [src/app/](src/app/) | Páginas, en `[idioma]/`; rutas de entrada (`entrar/`), la limpieza diaria (`tareas/diaria`), `valores.css` con los valores de diseño y `global.css` |
+| [src/idiomas/](src/idiomas/) | Todos los textos de la página, en `es.ts` y `en.ts`; las direcciones de cada idioma, en `idiomas.ts`, y cómo leerlos: `servidor.ts` y `contexto.tsx` |
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
 | [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
@@ -42,7 +43,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | Trabajar con Steam | Arquitectura, [ADR 0001](docs/adr/0001-solo-steam-en-la-primera-version.md) y [ADR 0002](docs/adr/0002-entrar-con-steam.md) |
 | Trabajar con las recomendaciones o la IA | Arquitectura, [ADR 0003](docs/adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md) y [ADR 0005](docs/adr/0005-cloudflare-workers-ai-para-la-muestra.md) |
 | Guardar datos | "Modelo de datos" en arquitectura y "Protección de menores" en producto |
-| Escribir textos de la página | Glosario y "Reglas comunes" en la guía de estilos |
+| Escribir textos de la página | Glosario, con sus nombres en inglés, "Reglas comunes" en la guía de estilos e "Idiomas" en arquitectura |
 
 ## Tecnología decidida
 
@@ -90,9 +91,12 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 | `Campo` | Campo de Ajuste. El botón va en `accion` y el error ocupa el lugar de la ayuda |
 | `Buscador`, `Filtro`, `Pestana` | Solo muestran lo que reciben; quien los usa guarda lo elegido |
 | `PortadaDeBiblioteca`, `PortadaDeCarrusel` | Las dos usan `Portada`, que decide el color y qué hacer si la imagen falla |
+| `CambioDeIdioma` | Lleva a la misma página en el otro idioma y recuerda la elección |
 | `Datos`, `Aviso`, `Cuenta`, `Icono` | Los iconos salen de Lucide; para añadir uno, edita la lista de `Icono` |
 
 - Nombres en español, sin acentos ni eñes en archivos y código.
+- Ningún texto va escrito en un componente: se añade a `es.ts` y a `en.ts`. Se lee con `leerTextos()` en el servidor y `useTextos()` en el navegador. Los enlaces internos salen de `ruta()`. Las acciones reciben el idioma como dato y lo comprueban con `comoIdioma`. La excepción es `/componentes`, que es interna y solo está en español.
+- Una página nueva se añade a `RUTAS`, en `idiomas.ts`. De ahí salen sus direcciones.
 - Los estilos son CSS Modules y toman sus valores de `valores.css`. No se escriben colores ni medidas sueltas si ya hay un valor.
 - Los componentes no aceptan `className` ni `style`: el espacio alrededor lo pone quien los coloca.
 - El efecto del cursor va dentro de `@media (hover: hover)`, para que no se quede pegado en celular. Lo que se mueve, dentro de `prefers-reduced-motion: no-preference`.
@@ -100,7 +104,7 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 - Lo que solo debe existir en el servidor empieza con `import "server-only"`, y sus pruebas, con `// @vitest-environment node`.
 - `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos y **Biblioteca**, los de la IA.
 - La cuadrícula oculta los juegos que no coinciden en vez de quitarlos, y no dibuja los que están fuera de la vista. Si la cambias, compruébala con más de mil juegos.
-- Si cambia qué datos se guardan o quién los recibe, actualiza `/privacidad` y su fecha en el mismo cambio.
+- Si cambia qué datos se guardan o quién los recibe, actualiza `/privacidad`, en sus dos idiomas, y su fecha en el mismo cambio.
 - Lo que responde la IA nunca se usa sin pasar por `validar`. Lo que el **Ajuste** pide evitar se quita antes de preguntarle, porque a veces lo elige igual.
 - Toda llamada a la IA va entre `apartarConsulta` y `anotarGasto`. Si la **Consulta** falla, se devuelve.
 - Para probar contra una base local hace falta un Postgres completo: PGlite mezcla las lecturas simultáneas. En las pruebas, que van de una en una, sí vale.
@@ -138,7 +142,7 @@ Las horas, los motivos y las recomendaciones son inventados.
 
 ## Cómo trabajar aquí
 
-- Escribe en español la página, los documentos y los mensajes de commit.
+- Escribe en español los documentos y los mensajes de commit. La página va en español y en inglés.
 - Usa los términos del glosario y evita los que aparecen como `_Avoid_`.
 - Si una decisión cambia, actualiza su documento en el mismo cambio.
 - Crea un ADR solo si la decisión es difícil de revertir, sorprende sin contexto y descarta alternativas reales. Usa el siguiente número.

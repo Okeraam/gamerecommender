@@ -193,6 +193,7 @@ La curva es `cubic-bezier(.2, .7, .2, 1)`: arranca rápido y frena suave.
 | Dato | Precio, reseñas, aviso de contenido | Normal |
 | Aviso | Informa, bloquea | Normal |
 | Cuenta | Con nombre, solo inicial | Normal |
+| Cambio de idioma | | Normal, cursor, teclado |
 | Icono | Los nueve de arriba | Normal |
 
 Reglas comunes:
@@ -210,7 +211,7 @@ Con ellos se arman el menú, el carrusel, la cuadrícula, el formulario de **Aju
 
 ## Celular
 
-- El menú pasa arriba: nombre y cuenta en una fila, y los filtros debajo, deslizables.
+- El menú pasa arriba: nombre, cambio de idioma y cuenta en una fila, y los filtros debajo, deslizables.
 - El carrusel se mueve con el dedo, sin flechas.
 - La **Biblioteca** muestra 3 portadas por fila en un celular de 360 o 390 px.
 - El velo cubre todo el ancho de la imagen.
@@ -221,7 +222,9 @@ Con ellos se arman el menú, el carrusel, la cuadrícula, el formulario de **Aju
 
 Un muro de portadas va del color al gris, como la propia **Biblioteca**. A un lado está el texto: "Tu próximo juego quizá ya es tuyo", una explicación breve, el botón de Steam y "Ver un ejemplo" como botón de texto. Abajo se aclara que es un proyecto personal, sin relación con Valve ni con Steam, con un enlace a **Privacidad**.
 
-El botón de Steam es una imagen en inglés de 180 × 35 px. No se recorta, recolorea ni estira. Para que sea fácil de pulsar, su zona activa mide 44 px de alto, y su descripción para lectores de pantalla está en español.
+El cambio de idioma va arriba, junto al nombre de la página, para que quede sobre el negro y no sobre las portadas. En las demás pantallas va al final del menú, encima de la cuenta. Dice el otro idioma con su propio nombre: "English" o "Español".
+
+El botón de Steam es una imagen en inglés de 180 × 35 px. No se recorta, recolorea ni estira. Para que sea fácil de pulsar, su zona activa mide 44 px de alto, y su descripción para lectores de pantalla está en el idioma de la página.
 
 ### Ejemplo
 

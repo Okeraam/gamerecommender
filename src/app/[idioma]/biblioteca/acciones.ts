@@ -6,6 +6,8 @@ import { caducarCopia } from "@/datos/bibliotecas";
 import { guardarDescartado } from "@/datos/consultas";
 import { borrarJugador } from "@/datos/jugadores";
 import { consultasQueQuedan } from "@/datos/uso";
+import { comoIdioma, ruta, type Idioma } from "@/idiomas/idiomas";
+import { textosDe } from "@/idiomas/textos";
 import type { Respuesta } from "@/juegos/recomendacion";
 import { textoDeAyuda, textoDeFallo } from "@/recomendador/mensajes";
 import { recomendar } from "@/recomendador/recomendar";
@@ -14,10 +16,12 @@ import { bibliotecaGuardada, etiquetaDe } from "@/steam/copia";
 
 const UN_MINUTO = 60_000;
 
+// El idioma lo fija la página, pero llega del navegador: se comprueba en cada acción.
+
 /** Vuelve a leer la Biblioteca en Steam, como mucho una vez por minuto si ya se tiene. */
-export async function actualizarBiblioteca(): Promise<void> {
+export async function actualizarBiblioteca(idioma: Idioma): Promise<void> {
   const steamId = await leerSesion();
-  if (!steamId) redirect("/");
+  if (!steamId) redirect(ruta("inicio", comoIdioma(idioma)));
   const { estado, leida } = await bibliotecaGuardada(steamId);
   if (estado === "lista" && Date.now() - leida < UN_MINUTO) return;
   await caducarCopia(steamId);
@@ -25,38 +29,39 @@ export async function actualizarBiblioteca(): Promise<void> {
 }
 
 /** Una Consulta, con o sin Ajuste. Lo que llega del navegador no es de fiar: se comprueba aquí. */
-export async function pedirRecomendaciones(ajuste: string): Promise<Respuesta> {
+export async function pedirRecomendaciones(idioma: Idioma, ajuste: string): Promise<Respuesta> {
   const steamId = await leerSesion();
-  if (!steamId) redirect("/");
+  if (!steamId) redirect(ruta("inicio", comoIdioma(idioma)));
+  const enIdioma = comoIdioma(idioma);
   const biblioteca = await bibliotecaGuardada(steamId);
-  if (biblioteca.estado !== "lista") return { estado: "fallo", mensaje: "Ahora no se puede leer tu biblioteca. Recarga la página para ver qué pasa." };
+  if (biblioteca.estado !== "lista") return { estado: "fallo", mensaje: textosDe(enIdioma).consultas.sinBiblioteca };
   const texto = typeof ajuste === "string" ? ajuste.replace(/\s+/g, " ").trim().slice(0, 200) : "";
-  const resultado = await recomendar(steamId, biblioteca.juegos, texto);
+  const resultado = await recomendar(steamId, biblioteca.juegos, texto, enIdioma);
   const quedan = await consultasQueQuedan(steamId);
   const ahora = Date.now();
-  const comun = { ayuda: textoDeAyuda(quedan, ahora), agotado: quedan === 0 };
+  const comun = { ayuda: textoDeAyuda(quedan, enIdioma, ahora), agotado: quedan === 0 };
   if (resultado.estado === "lista") return { ...comun, ...resultado };
-  return { ...comun, estado: "fallo", mensaje: textoDeFallo(resultado.estado, ahora) };
+  return { ...comun, estado: "fallo", mensaje: textoDeFallo(resultado.estado, enIdioma, ahora) };
 }
 
 /** "No me interesa": no se le vuelve a recomendar. Devuelve si se pudo guardar. */
-export async function descartarJuego(id: number): Promise<boolean> {
+export async function descartarJuego(idioma: Idioma, id: number): Promise<boolean> {
   const steamId = await leerSesion();
-  if (!steamId) redirect("/");
+  if (!steamId) redirect(ruta("inicio", comoIdioma(idioma)));
   return Number.isSafeInteger(id) && id > 0 && guardarDescartado(steamId, id);
 }
 
 /** Borra todo lo del jugador y cierra su sesión. Si no se puede, devuelve qué decirle. */
-export async function borrarDatos(): Promise<string | null> {
+export async function borrarDatos(idioma: Idioma): Promise<string | null> {
   const steamId = await leerSesion();
-  if (!steamId) redirect("/");
-  if (!(await borrarJugador(steamId))) return "No se pudieron borrar tus datos. Siguen guardados. Vuelve a intentarlo en unos minutos.";
+  if (!steamId) redirect(ruta("inicio", comoIdioma(idioma)));
+  if (!(await borrarJugador(steamId))) return textosDe(comoIdioma(idioma)).borrar.fallo;
   updateTag(etiquetaDe(steamId));
   await cerrarSesion();
-  redirect("/?datos=borrados");
+  redirect(`${ruta("inicio", comoIdioma(idioma))}?datos=borrados`);
 }
 
-export async function salir(): Promise<void> {
+export async function salir(idioma: Idioma): Promise<void> {
   await cerrarSesion();
-  redirect("/");
+  redirect(ruta("inicio", comoIdioma(idioma)));
 }

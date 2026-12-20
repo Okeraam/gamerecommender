@@ -10,18 +10,18 @@ import { Campo } from "@/componentes/Campo/Campo";
 import { Datos } from "@/componentes/Datos/Datos";
 import { Pestana } from "@/componentes/Pestana/Pestana";
 import { PortadaDeCarrusel } from "@/componentes/Portada/PortadaDeCarrusel";
+import { useTextos } from "@/idiomas/contexto";
 import type { Imagen } from "@/juegos/imagenes";
 import type { Grupo, Grupos, Respuesta } from "@/juegos/recomendacion";
 import { Desfile } from "./Desfile";
 import { Fondo } from "./Fondo";
 import estilos from "./Recomendaciones.module.css";
 
-const GRUPOS: [Grupo, string][] = [["tienes", "Ya lo tienes"], ["descubrir", "Por descubrir"]];
+const GRUPOS: Grupo[] = ["tienes", "descubrir"];
 
 type Lista = Extract<Respuesta, { estado: "lista" }>;
 
 const NADA: Grupos = { tienes: [], descubrir: [] };
-const SIN_CONEXION: Respuesta = { estado: "fallo", mensaje: "No hubo respuesta. Revisa tu conexión y vuelve a intentarlo." };
 
 /** Si la sección preferida viene vacía, se empieza por la otra. */
 function conJuegos(grupos: Grupos, preferido: Grupo): Grupo {
@@ -45,6 +45,7 @@ type Props = {
 
 /** Formulario de Ajuste y carrusel con el juego elegido en grande. Nunca avanza solo. */
 export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, descartar, enEspera }: Props) {
+  const t = useTextos().recomendaciones;
   const [grupos, setGrupos] = useState(iniciales ?? NADA);
   const [hay, setHay] = useState(Boolean(iniciales));
   const [grupo, setGrupo] = useState<Grupo>(() => conJuegos(iniciales ?? NADA, "tienes"));
@@ -74,7 +75,7 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
     if (nuevo === indice) return;
     setLado(nuevo < indice ? "antes" : "despues");
     setIndice(nuevo);
-    setAviso(`${lista[nuevo].nombre}, ${nuevo + 1} de ${lista.length}`);
+    setAviso(t.posicion(lista[nuevo].nombre, nuevo + 1, lista.length));
   }
 
   function avanzar(paso: 1 | -1) {
@@ -99,7 +100,7 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
       setGrupos({ ...grupos, [grupo]: quedan });
       setIndice(Math.max(0, Math.min(indice, quedan.length - 1)));
       setLado("despues");
-      setAviso(`Quitaste ${elegida.nombre}. Quedan ${quedan.length}`);
+      setAviso(t.quitado(elegida.nombre, quedan.length));
     });
     if (quedan.length === 0) titulo.current?.focus();
     setSinGuardar(undefined);
@@ -117,8 +118,8 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
     setEspera("pidiendo");
     setError(undefined);
     setSinGuardar(undefined);
-    setAviso("Buscando recomendaciones");
-    const respuesta = await pedir(ajuste).catch(() => SIN_CONEXION);
+    setAviso(t.anunciaBusqueda);
+    const respuesta = await pedir(ajuste).catch((): Respuesta => ({ estado: "fallo", mensaje: t.sinConexion }));
     if (respuesta.estado === "fallo") {
       setEspera(undefined);
       setError(respuesta.mensaje);
@@ -143,54 +144,54 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
     });
     // Sin más consultas, el formulario se desactiva y perdería el foco.
     if (respuesta.agotado && teniaElFoco) titulo.current?.focus();
-    setAviso(`Listo: ${total} ${total === 1 ? "recomendación" : "recomendaciones"}`);
+    setAviso(t.listo(total));
   }
 
   return (
     <>
       <Fondo juego={elegida} siguiente={lista[indice + 1]} apagado={Boolean(espera)} />
-      <form ref={formulario} onSubmit={enviar} aria-label="Pedir recomendaciones">
+      <form ref={formulario} onSubmit={enviar} aria-label={t.formulario}>
         <Campo
-          nombre="¿Qué te gustaría jugar?"
+          nombre={t.pregunta}
           name="ajuste"
-          placeholder="Algo corto para hoy"
+          placeholder={t.sugerencia}
           maxLength={200}
           ayuda={uso.ayuda}
           error={error}
           disabled={uso.agotado && !espera}
-          accion={<Boton type="submit" disabled={uso.agotado && !espera} trabajando={Boolean(espera)}>{espera ? "Buscando" : "Recomendar"}</Boton>}
+          accion={<Boton type="submit" disabled={uso.agotado && !espera} trabajando={Boolean(espera)}>{espera ? t.buscando : t.pedir}</Boton>}
         />
       </form>
 
-      {(hay || espera) && <section className={estilos.zona} aria-roledescription="carrusel" aria-label="Recomendaciones">
-        <div className={estilos.pestanas} role="group" aria-label="Tipo de recomendación">
-          {GRUPOS.map(([valor, nombre]) => (
-            <Pestana key={valor} nombre={nombre} elegida={grupo === valor} onClick={() => cambiarGrupo(valor)} />
+      {(hay || espera) && <section className={estilos.zona} aria-roledescription={t.carrusel} aria-label={t.titulo}>
+        <div className={estilos.pestanas} role="group" aria-label={t.tipo}>
+          {GRUPOS.map((valor) => (
+            <Pestana key={valor} nombre={t[valor]} elegida={grupo === valor} onClick={() => cambiarGrupo(valor)} />
           ))}
         </div>
 
         <div className={estilos.destacado}>
           {espera ? (
             <>
-              <h2 className={estilos.nombre}>Buscando tu próximo juego</h2>
-              <p className={estilos.motivo}>Una IA revisa lo que ya jugaste, lo que tienes pendiente y la tienda de Steam.</p>
+              <h2 className={estilos.nombre}>{t.esperaTitulo}</h2>
+              <p className={estilos.motivo}>{t.espera}</p>
             </>
           ) : elegida ? (
             <>
               <div key={`${grupo}-${elegida.id}`} className={estilos.texto} data-lado={lado}>
                 <h2 ref={titulo} tabIndex={-1} className={estilos.nombre}>{elegida.nombre}</h2>
-                <p className={estilos.motivo}>{elegida.motivo}</p>
+                <p className={estilos.motivo} lang={elegida.idioma}>{elegida.motivo}</p>
                 <div className={estilos.datos}><Datos datos={elegida.datos} /></div>
               </div>
               <div className={estilos.acciones}>
-                <EnlaceBoton href={elegida.enlace} nuevaPestana>Abrir en Steam</EnlaceBoton>
-                <Boton variante="texto" onClick={quitar}>No me interesa</Boton>
+                <EnlaceBoton href={elegida.enlace} nuevaPestana>{t.abrirEnSteam}</EnlaceBoton>
+                <Boton variante="texto" onClick={quitar}>{t.noMeInteresa}</Boton>
               </div>
             </>
           ) : (
             <>
-              <h2 ref={titulo} tabIndex={-1} className={estilos.nombre}>Aquí ya no queda nada</h2>
-              <p className={estilos.motivo}>Mira la otra sección o pide nuevas recomendaciones.</p>
+              <h2 ref={titulo} tabIndex={-1} className={estilos.nombre}>{t.nadaTitulo}</h2>
+              <p className={estilos.motivo}>{t.nada}</p>
             </>
           )}
         </div>
@@ -220,8 +221,8 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
               </ul>
               {lista.length > 1 && (
                 <div className={estilos.flechas}>
-                  <BotonIcono ref={anterior} icono="anterior" nombre="Juego anterior" disabled={indice === 0} onClick={() => avanzar(-1)} />
-                  <BotonIcono ref={siguiente} icono="siguiente" nombre="Juego siguiente" disabled={indice === lista.length - 1} onClick={() => avanzar(1)} />
+                  <BotonIcono ref={anterior} icono="anterior" nombre={t.anterior} disabled={indice === 0} onClick={() => avanzar(-1)} />
+                  <BotonIcono ref={siguiente} icono="siguiente" nombre={t.siguiente} disabled={indice === lista.length - 1} onClick={() => avanzar(1)} />
                 </div>
               )}
             </>
@@ -229,7 +230,7 @@ export function Recomendaciones({ iniciales, ayuda, agotado = false, pedir, desc
         </div>
         {sinGuardar && (
           <div className={estilos.aviso}>
-            <Aviso tipo="informa">No se pudo guardar que {sinGuardar} no te interesa. Puede volver a aparecer.</Aviso>
+            <Aviso tipo="informa">{t.sinGuardar(sinGuardar)}</Aviso>
           </div>
         )}
       </section>}

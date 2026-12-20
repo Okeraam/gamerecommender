@@ -1,14 +1,18 @@
+"use client";
+
+import { useTextos } from "@/idiomas/contexto";
 import { Marco } from "@/pantallas/Marco/Marco";
 import estilos from "./VistaDeBiblioteca.module.css";
 
 /** Mientras se lee la Biblioteca: el mismo sitio, con los huecos de las portadas. */
 export function EsperaDeBiblioteca() {
+  const t = useTextos().biblioteca;
   return (
-    <Marco>
+    <Marco pagina="biblioteca">
       <div className={estilos.cabecera}>
         <div>
-          <h1 className={estilos.titulo}>Biblioteca</h1>
-          <div className={estilos.detalle}><p role="status">Leyendo tu biblioteca en Steam…</p></div>
+          <h1 className={estilos.titulo}>{t.titulo}</h1>
+          <div className={estilos.detalle}><p role="status">{t.leyendo}</p></div>
         </div>
       </div>
       <div className={estilos.cuadricula} aria-hidden="true">

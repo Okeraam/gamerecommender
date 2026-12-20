@@ -1,4 +1,5 @@
 import "server-only";
+import type { Idioma } from "@/idiomas/idiomas";
 import { IMAGENES } from "@/juegos/imagenes";
 
 const API = "https://api.steampowered.com";
@@ -7,7 +8,10 @@ const FICHAS_POR_PETICION = 200;
 const PETICIONES_A_LA_VEZ = 5;
 
 /** Idioma y país con los que se piden nombres, reseñas y precios. */
-export const CONTEXTO = { language: "spanish", country_code: "MX" };
+export const CONTEXTO: Record<Idioma, { language: string; country_code: string }> = {
+  es: { language: "spanish", country_code: "MX" },
+  en: { language: "english", country_code: "US" },
+};
 
 export class ClaveInvalida extends Error {}
 
@@ -29,7 +33,7 @@ export async function pedir<T>(ruta: string, parametros: Record<string, string>,
 }
 
 /** Fichas de la tienda por juego, y si se consiguieron todas. Un lote que falla no estropea los demás. */
-export async function pedirFichas<F extends { id: number }>(ids: number[], datos: Record<string, unknown>) {
+export async function pedirFichas<F extends { id: number }>(ids: number[], datos: Record<string, unknown>, idioma: Idioma = "es") {
   const lotes: number[][] = [];
   for (let i = 0; i < ids.length; i += FICHAS_POR_PETICION) lotes.push(ids.slice(i, i + FICHAS_POR_PETICION));
 
@@ -37,7 +41,7 @@ export async function pedirFichas<F extends { id: number }>(ids: number[], datos
   let completa = true;
   for (let i = 0; i < lotes.length; i += PETICIONES_A_LA_VEZ) {
     const grupo = await Promise.allSettled(lotes.slice(i, i + PETICIONES_A_LA_VEZ).map((lote) => {
-      const pedido = { ids: lote.map((appid) => ({ appid })), context: CONTEXTO, data_request: datos };
+      const pedido = { ids: lote.map((appid) => ({ appid })), context: CONTEXTO[idioma], data_request: datos };
       return pedir<{ store_items?: F[] }>("/IStoreBrowseService/GetItems/v1/", { input_json: JSON.stringify(pedido) }, false);
     }));
     for (const resultado of grupo) {

@@ -22,5 +22,9 @@ test.each([
   [12_840, "214 h"],
   [120_000, "2,000 h"],
 ])("%i minutos se escriben como %s", (minutos, texto) => {
-  expect(textoDeTiempo(minutos)).toBe(texto);
+  expect(textoDeTiempo(minutos, "es")).toBe(texto);
+});
+
+test("en inglés también", () => {
+  expect([0, 42, 120_000].map((minutos) => textoDeTiempo(minutos, "en"))).toEqual(["Unplayed", "42 min", "2,000 h"]);
 });

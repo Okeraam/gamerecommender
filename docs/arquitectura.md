@@ -15,6 +15,16 @@ Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
 Las API keys viven solo en el servidor. El navegador nunca habla directamente con la API de Steam ni con la de la IA.
 
+## Idiomas
+
+El español va sin prefijo y el inglés, bajo `/en`, con sus propios nombres: `/biblioteca` y `/en/library`. Las dos usan las mismas páginas, en `src/app/[idioma]/`.
+
+- **Cuál se ve.** Quien abre una dirección en español pasa al inglés si lo eligió antes o si su navegador no incluye el español. La elección se guarda un año en la cookie `idioma`, solo cuando alguien pulsa el cambio de idioma, y manda sobre el navegador. Una dirección en inglés se respeta siempre.
+- **Cómo se decide.** Con las reglas de `next.config.ts`, sin código en cada visita. Así las páginas públicas siguen siendo estáticas.
+- **Al entrar con Steam**, el idioma viaja en la dirección de vuelta, que Steam firma.
+- **Steam** da etiquetas, descripciones y precios en el idioma de la página: en español, para México y en pesos; en inglés, para Estados Unidos y en dólares.
+- **Los Motivos** se escriben en el idioma en que se pidieron, que se guarda con ellos. En el otro idioma se ven sin traducir, marcados para los lectores de pantalla. El estado y las reseñas sí cambian, porque se escriben al mostrarlos.
+
 ## Cómo entra el Jugador
 
 Steam usa OpenID 2.0 y no exige clave para entrar.
@@ -56,8 +66,8 @@ Si la base de datos no responde, la copia vive en la memoria del servidor, se pi
    - **Por descubrir**: juegos del **Catálogo** buscados con hasta 12 combinaciones de etiquetas, sin los que ya están en la **Biblioteca** ni los que tienen menos de 200 reseñas.
    - En ambos casos se quitan los **Descartados**, lo que el **Ajuste** pide evitar y los juegos con contenido sexual explícito: los avisos 3 y 4 de Steam y la etiqueta Hentai.
    - Lo recomendado en las últimas consultas solo vuelve si quedan menos de 10.
-6. **Pedir la elección a la IA**, que responde en JSON con el juego, la sección y el **Motivo**.
-7. **Validar.** Se elimina cualquier juego que no estuviera entre los **Candidatos**, los repetidos y los que sobren. Los **Motivos** demasiado largos se recortan.
+6. **Pedir la elección a la IA**, que responde en JSON con el juego, la sección y el **Motivo**. También copia el nombre del juego antes de cada **Motivo**: sin eso, a veces describía el primero con los datos de otro.
+7. **Validar.** Se elimina cualquier juego que no estuviera entre los **Candidatos**, los repetidos y los que sobren. Los **Motivos** demasiado largos se recortan. No se comprueba si lo que dicen es cierto.
 8. **Guardar y mostrar.**
 
 ## Qué recibe la IA
@@ -104,7 +114,7 @@ Se usa Supabase. Tiene seis tablas: `jugadores`, `cuentas`, `bibliotecas`, `cons
 | Jugador | Identificador interno, fecha de alta y última entrada | Hasta que lo borre |
 | Cuenta | **Plataforma** y su identificador, ligados al Jugador | Hasta que lo borre |
 | Copia de la Biblioteca | Juegos, minutos jugados y fecha de lectura | 24 horas; se conserva la última solo si Steam falla |
-| Consulta | Fecha, **Ajuste** y sus **Recomendaciones** | Las 10 últimas. El precio deja de mostrarse al día siguiente |
+| Consulta | Fecha, **Ajuste** y sus **Recomendaciones**, con el idioma de los **Motivos** | Las 10 últimas. El precio deja de mostrarse al día siguiente |
 | Descartado | Jugador y juego | Hasta que borre sus datos |
 | Uso de IA | Consultas por Jugador y día, y total del día | El día en curso |
 
@@ -117,7 +127,7 @@ Cada juego y cada cuenta llevan su **Plataforma**. Al añadir otra, no hay que c
 | La búsqueda por etiquetas y la consulta en lote de Steam funcionan, pero no sabemos si Valve las garantiza | Aislarlas en un solo módulo y guardar copias. Si fallan, **Ya lo tienes** sigue funcionando |
 | Alguien intenta agotar el presupuesto | Entrar con Steam, límite diario por **Jugador** y parte gratuita que no cobra al agotarse |
 | La IA empieza a costar dinero | Mantener la cuenta de Cloudflare en el plan gratuito, sin contratar Workers Paid |
-| Los **Motivos** inventan datos | Dar datos reales en los **Candidatos** y pedir que no se citen cifras que no estén ahí |
+| Los **Motivos** inventan datos | Dar datos reales en los **Candidatos**, pedir que no se citen cifras que no estén ahí y hacer que la IA copie el nombre del juego antes de describirlo |
 | La duración no aparece en los datos de Steam que revisamos, así que "algo corto" es una estimación de la IA | No mostrar horas de duración. Evaluar una fuente especializada más adelante |
 | Supabase [pausa los proyectos gratuitos](https://supabase.com/pricing) tras una semana sin actividad y no les hace copias de seguridad | Que entrar y ver la **Biblioteca** funcionen aunque la base de datos no responda. La tarea diaria de Vercel la mantiene activa. Supabase avisa por correo antes de pausar |
 | La IA elegida deja de estar disponible o sale cara | Aislar el modelo y al proveedor en un solo módulo |
@@ -133,5 +143,6 @@ Según los [términos de la API](https://steamcommunity.com/dev/apiterms):
 
 ## Comprobaciones pendientes
 
+- Al publicar el inglés: que Vercel elija el idioma según el navegador igual que en local.
 - Con una cuenta que oculte solo su tiempo de juego: ver qué responde Steam, para no mostrar todo como **Sin jugar**.
 - Con una biblioteca real: revisar si las **Recomendaciones** aciertan. La comparación de modelos se hizo con la de la **Demo**.

@@ -75,7 +75,7 @@ export async function leerBiblioteca(steamId: string): Promise<Biblioteca> {
       const ficha = fichas.get(appid);
       return {
         id: appid,
-        nombre: name?.trim() || ficha?.name || `Juego ${appid}`,
+        nombre: name?.trim() || ficha?.name || `App ${appid}`,
         minutos: playtime_forever ?? 0,
         enlace: paginaEnSteam(appid),
         imagen: portada(appid, ficha),

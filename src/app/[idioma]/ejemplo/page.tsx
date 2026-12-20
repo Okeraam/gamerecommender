@@ -1,23 +1,22 @@
-import type { Metadata } from "next";
 import { BotonSteam } from "@/componentes/BotonSteam/BotonSteam";
+import { leerTextos, metadatosDe } from "@/idiomas/servidor";
 import { BIBLIOTECA_DE_EJEMPLO } from "@/juegos/ejemplo";
 import { VistaDeBiblioteca } from "@/pantallas/VistaDeBiblioteca/VistaDeBiblioteca";
 import estilos from "./ejemplo.module.css";
 import { RecomendacionesDeEjemplo } from "./RecomendacionesDeEjemplo";
 
-export const metadata: Metadata = {
-  title: "Ejemplo",
-  description: "Así se ve una biblioteca de Steam con recomendaciones, sin necesidad de entrar.",
-};
+export const generateMetadata = async () => metadatosDe("ejemplo", (await leerTextos()).ejemplo);
 
-export default function PaginaDeEjemplo() {
+export default async function PaginaDeEjemplo() {
+  const t = (await leerTextos()).ejemplo;
   return (
     <VistaDeBiblioteca
+      pagina="ejemplo"
       juegos={BIBLIOTECA_DE_EJEMPLO}
       pieAncho
-      pie={<div className={estilos.pie}><p>Esta biblioteca es un ejemplo.</p><BotonSteam href="/entrar" /></div>}
+      pie={<div className={estilos.pie}><p>{t.aviso}</p><BotonSteam /></div>}
     >
-      <h1 className="oculto">Ejemplo de Game Recommender</h1>
+      <h1 className="oculto">{t.encabezado}</h1>
       <RecomendacionesDeEjemplo />
     </VistaDeBiblioteca>
   );

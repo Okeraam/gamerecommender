@@ -11,7 +11,7 @@ const llevar = vi.fn();
 beforeEach(() => {
   llevar.mockReset();
   Element.prototype.scrollIntoView = llevar;
-  render(<VistaDeBiblioteca titulo="h1" juegos={juegos} pie={null} />);
+  render(<VistaDeBiblioteca pagina="ejemplo" titulo="h1" juegos={juegos} pie={null} />);
 });
 
 const aLaVista = () => screen.queryAllByRole("link", { name: /abre Steam/ }).map((enlace) => juegos.find((j) => j.enlace === enlace.getAttribute("href"))?.nombre);

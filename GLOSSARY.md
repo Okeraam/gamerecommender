@@ -81,3 +81,20 @@ _Avoid_: Bloqueado, oculto, eliminado
 **Demo**:
 Recorrido sin cuenta, con una **Biblioteca** y unas **Recomendaciones** de ejemplo ya preparadas.
 _Avoid_: Prueba, modo invitado
+
+## En inglés
+
+Cómo se llama cada término en la página en inglés. Los que no aparecen aquí no se muestran.
+
+| Término | En inglés |
+|---|---|
+| **Biblioteca** | Library |
+| **Sin jugar** | Unplayed |
+| **Apenas probado** | Barely played |
+| **Jugado** | Played |
+| **Recomendación** | Recommendation |
+| **Ya lo tienes** | Already yours |
+| **Por descubrir** | To discover |
+| **Consulta** | Request |
+| **Descartado** | Not interested |
+| **Demo** | Example |

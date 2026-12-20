@@ -52,6 +52,7 @@ Una página donde un **Jugador** entra con Steam, ve su **Biblioteca** y, si qui
 | Primera pantalla | Bienvenida, con el botón oficial de Steam y un ejemplo |
 | Al elegir un juego de la **Biblioteca** | Se abre en Steam |
 | Nombre | Game Recommender, por ahora |
+| Idiomas | Español e inglés. Se abre en el del navegador y se puede cambiar en cualquier página. Los **Motivos** ya escritos no se traducen |
 | Presentación | **Biblioteca** en una cuadrícula larga. **Recomendaciones** en carrusel, en dos secciones separadas |
 | Juegos nuevos | La página busca **Candidatos** y la IA elige ([ADR 0003](adr/0003-la-pagina-busca-candidatos-y-la-ia-elige.md)) |
 | IA | Gemma 4 26B en Cloudflare Workers AI, plan gratuito ([ADR 0005](adr/0005-cloudflare-workers-ai-para-la-muestra.md)) |
@@ -64,7 +65,6 @@ Una página donde un **Jugador** entra con Steam, ve su **Biblioteca** y, si qui
 
 No se han discutido a fondo. Se aplican salvo que se indique otra cosa.
 
-- Página en español, preparada para añadir inglés.
 - Biblioteca ordenada por horas jugadas.
 - Hasta 5 **Recomendaciones** por sección.
 - La copia de la **Biblioteca** dura 24 horas, con un botón para actualizarla antes.

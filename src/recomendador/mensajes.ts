@@ -1,29 +1,32 @@
+import type { Idioma } from "@/idiomas/idiomas";
+import { textosDe } from "@/idiomas/textos";
 import type { Fallo } from "./recomendar";
 
 const UNA_HORA = 3_600_000;
 
 /** Cuánto falta para las 00:00 UTC, cuando vuelven las Consultas. */
-export function textoDeEspera(ahora: number): string {
+export function textoDeEspera(ahora: number, idioma: Idioma): string {
+  const t = textosDe(idioma).consultas;
   const horas = Math.floor((new Date(ahora).setUTCHours(24, 0, 0, 0) - ahora) / UNA_HORA);
-  if (horas < 1) return "en menos de una hora";
-  return horas === 1 ? "en 1 hora" : `en unas ${horas} horas`;
+  return horas < 1 ? t.enMenosDeUnaHora : t.enHoras(horas);
 }
 
 /** Texto bajo el campo de Ajuste. `quedan` es `null` si la base de datos no responde. */
-export function textoDeAyuda(quedan: number | null, ahora = Date.now()): string {
-  if (quedan === 0) return `Ya usaste tus consultas de hoy. Podrás pedir más ${textoDeEspera(ahora)}.`;
-  if (quedan === null) return "";
-  return quedan === 1 ? "Te queda 1 consulta hoy." : `Te quedan ${quedan} consultas hoy.`;
+export function textoDeAyuda(quedan: number | null, idioma: Idioma, ahora = Date.now()): string {
+  const t = textosDe(idioma).consultas;
+  if (quedan === 0) return t.limite(textoDeEspera(ahora, idioma));
+  return quedan === null ? "" : t.quedan(quedan);
 }
 
 /** Qué pasó y cómo seguir. */
-export function textoDeFallo(fallo: Fallo, ahora: number): string {
+export function textoDeFallo(fallo: Fallo, idioma: Idioma, ahora: number): string {
+  const t = textosDe(idioma).consultas;
   switch (fallo) {
-    case "pocos-gustos": return "Todavía has jugado muy poco para conocer tus gustos. Escribe qué te apetece y vuelve a pedir.";
-    case "ajuste-sin-sentido": return "No entendí qué te gustaría jugar. Prueba con un género o un juego parecido; no gastaste una consulta.";
-    case "limite": return textoDeAyuda(0, ahora);
-    case "agotada": return `Se acabaron las consultas gratis de hoy para todos. Vuelven ${textoDeEspera(ahora)}.`;
-    case "sin-candidatos": return "No encontré juegos que encajen. Escríbelo de otra forma; no gastaste una consulta.";
-    case "sin-respuesta": return "No se pudieron preparar tus recomendaciones. Inténtalo en un momento; no gastaste una consulta.";
+    case "pocos-gustos": return t.pocosGustos;
+    case "ajuste-sin-sentido": return t.ajusteSinSentido;
+    case "limite": return textoDeAyuda(0, idioma, ahora);
+    case "agotada": return t.agotada(textoDeEspera(ahora, idioma));
+    case "sin-candidatos": return t.sinCandidatos;
+    case "sin-respuesta": return t.sinRespuesta;
   }
 }

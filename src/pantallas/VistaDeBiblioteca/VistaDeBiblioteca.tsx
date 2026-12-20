@@ -4,14 +4,15 @@ import { memo, useDeferredValue, useId, useMemo, useRef, useState, type ReactNod
 import { Buscador } from "@/componentes/Buscador/Buscador";
 import { Filtro } from "@/componentes/Filtro/Filtro";
 import { PortadaDeBiblioteca } from "@/componentes/Portada/PortadaDeBiblioteca";
+import { useTextos } from "@/idiomas/contexto";
+import type { Pagina } from "@/idiomas/idiomas";
 import { coincide, totalesPorEstado, type FiltroDeEstado } from "@/juegos/busqueda";
 import { estadoDeJuego } from "@/juegos/estado";
-import { textoDeTotal } from "@/juegos/textos";
 import { Marco } from "@/pantallas/Marco/Marco";
 import type { Juego } from "@/steam/biblioteca";
 import estilos from "./VistaDeBiblioteca.module.css";
 
-const FILTROS: [FiltroDeEstado, string][] = [["todos", "Todos"], ["jugado", "Jugado"], ["apenas-probado", "Apenas probado"], ["sin-jugar", "Sin jugar"]];
+const FILTROS: FiltroDeEstado[] = ["todos", "jugado", "apenas-probado", "sin-jugar"];
 
 const JuegoDeLista = memo(PortadaDeBiblioteca);
 
@@ -29,6 +30,7 @@ const Cuadricula = memo(function Cuadricula({ juegos, visibles, arriba }: { jueg
 });
 
 type Props = {
+  pagina: Pagina;
   juegos: Juego[];
   pie: ReactNode;
   pieAncho?: boolean;
@@ -44,7 +46,8 @@ type Props = {
 };
 
 /** La Biblioteca con sus filtros, en el menú, y su buscador. Filtrar y buscar es inmediato, sin animación. */
-export function VistaDeBiblioteca({ juegos, pie, pieAncho, titulo: Titulo = "h2", detalle, aviso, children, final }: Props) {
+export function VistaDeBiblioteca({ pagina, juegos, pie, pieAncho, titulo: Titulo = "h2", detalle, aviso, children, final }: Props) {
+  const { estados, numero, biblioteca: t } = useTextos();
   const [filtro, setFiltro] = useState<FiltroDeEstado>("todos");
   const [texto, setTexto] = useState("");
   const buscado = useDeferredValue(texto);
@@ -66,26 +69,26 @@ export function VistaDeBiblioteca({ juegos, pie, pieAncho, titulo: Titulo = "h2"
 
   const filtros = (
     <ul className={estilos.filtros}>
-      {FILTROS.map(([valor, nombre]) => (
-        <li key={valor}><Filtro nombre={nombre} total={totales[valor]} elegido={filtro === valor} onClick={() => elegir(valor)} /></li>
+      {FILTROS.map((valor) => (
+        <li key={valor}><Filtro nombre={valor === "todos" ? t.todos : estados[valor]} total={totales[valor]} elegido={filtro === valor} onClick={() => elegir(valor)} /></li>
       ))}
     </ul>
   );
 
   return (
-    <Marco filtros={filtros} pie={pie} pieAncho={pieAncho}>
+    <Marco pagina={pagina} filtros={filtros} pie={pie} pieAncho={pieAncho}>
       {children}
       <section ref={seccion} className={children ? `${estilos.biblioteca} ${estilos.debajo}` : estilos.biblioteca} aria-labelledby={id}>
         <div className={estilos.cabecera}>
           <div>
-            <Titulo id={id} className={estilos.titulo}>Biblioteca <span className={estilos.total}>{visibles.size.toLocaleString("es-MX")}</span></Titulo>
+            <Titulo id={id} className={estilos.titulo}>{t.titulo} <span className={estilos.total}>{numero(visibles.size)}</span></Titulo>
             {detalle && <div className={estilos.detalle}>{detalle}</div>}
           </div>
-          <Buscador nombre="Buscar en tu biblioteca" value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <Buscador nombre={t.buscar} value={texto} onChange={(e) => setTexto(e.target.value)} />
         </div>
         {aviso && <div className={estilos.aviso}>{aviso}</div>}
-        <p className="oculto" role="status">{(buscado || filtro !== "todos") && textoDeTotal(visibles.size)}</p>
-        {visibles.size === 0 && <p className={estilos.vacio}>Ningún juego coincide. Prueba con otro nombre o cambia el filtro.</p>}
+        <p className="oculto" role="status">{(buscado || filtro !== "todos") && t.total(visibles.size)}</p>
+        {visibles.size === 0 && <p className={estilos.vacio}>{t.nadaCoincide}</p>}
         <Cuadricula juegos={juegos} visibles={visibles} arriba={!children} />
       </section>
       {final}

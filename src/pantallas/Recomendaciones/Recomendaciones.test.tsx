@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
+import { ProveedorDeIdioma } from "@/idiomas/contexto";
 import { paginaEnSteam, portadaHabitual } from "@/juegos/imagenes";
 import type { Recomendacion } from "@/juegos/recomendacion";
 import { Recomendaciones } from "./Recomendaciones";
@@ -103,6 +104,16 @@ test("si no se pudo guardar un «No me interesa», lo dice", async () => {
   descartar.mockResolvedValue(false);
   await userEvent.click(boton("No me interesa"));
   await screen.findByText(/No se pudo guardar que Uno no te interesa/);
+});
+
+test("en inglés, dice en qué idioma está el Motivo que se pidió en español", () => {
+  cleanup();
+  const escrito = { tienes: [{ ...juego(1, "Uno"), idioma: "es" as const }], descubrir: [] };
+  render(<ProveedorDeIdioma idioma="en"><Recomendaciones iniciales={escrito} ayuda="Help" pedir={pedir} enEspera={enEspera} /></ProveedorDeIdioma>);
+  expect(screen.getByRole("region", { name: "Recommendations" })).toBeTruthy();
+  expect(boton("Uno, 1 of 1")).toBeTruthy();
+  expect(boton("Not interested")).toBeTruthy();
+  expect(screen.getByText("Motivo de Uno").getAttribute("lang")).toBe("es");
 });
 
 test("la primera vez solo está el formulario, hasta que se pide", async () => {

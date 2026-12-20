@@ -1,0 +1,2 @@
+.enlace { display: inline-flex; align-items: center; min-height: var(--control); border-radius: var(--radio); font: var(--t-apoyo); color: var(--texto-claro); transition: color var(--m-rapido); }
+@media (hover: hover) { .enlace:hover { color: var(--blanco); text-decoration: underline; text-underline-offset: 3px; } }
