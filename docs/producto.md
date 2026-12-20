@@ -1,6 +1,6 @@
 # Producto
 
-Estado: definido, salvo las propuestas por confirmar. Están programadas las pantallas, la entrada con Steam, la **Biblioteca**, la **Demo**, las **Recomendaciones** y el borrado de datos. Falta publicarla. Última actualización: 19 de diciembre de 2026.
+Estado: definido, salvo las propuestas por confirmar. Están programadas las pantallas, la entrada con Steam, la **Biblioteca**, la **Demo**, las **Recomendaciones** y el borrado de datos. Está publicada. Última actualización: 19 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -81,7 +81,7 @@ Steam admite cuentas [desde los 13 años](https://store.steampowered.com/subscri
 - Muestra los avisos de contenido que Steam publica de cada juego.
 - Guarda los datos mínimos, permite borrarlos y lo explica en `/privacidad`.
 
-Antes de publicar hay que revisar qué exigen las leyes de protección de menores y de datos en los países a los que se dirija la página.
+Pendiente: antes de promocionar la página, revisar qué exigen las leyes de protección de menores y de datos en los países a los que se dirija la página.
 
 ## Diseño
 

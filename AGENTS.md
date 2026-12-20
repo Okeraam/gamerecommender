@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`), **Biblioteca** (`/biblioteca`) y `/privacidad`. Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Falta publicar la página.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`), **Biblioteca** (`/biblioteca`) y `/privacidad`. Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Está publicada en https://gamerecommender-one.vercel.app, y cada cambio en `main` se publica solo.
 
 ## Dónde está cada cosa
 

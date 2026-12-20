@@ -1,6 +1,6 @@
 # Arquitectura
 
-Están programadas las pantallas, la entrada con Steam, la lectura de la **Biblioteca**, la base de datos y las **Recomendaciones**. Falta publicar la página. Última actualización: 19 de diciembre de 2026.
+Están programadas las pantallas, la entrada con Steam, la lectura de la **Biblioteca**, la base de datos y las **Recomendaciones**. La página está publicada en [gamerecommender-one.vercel.app](https://gamerecommender-one.vercel.app). Última actualización: 19 de diciembre de 2026.
 
 Los términos en negrita están definidos en el [glosario](../GLOSSARY.md).
 
@@ -91,8 +91,9 @@ Se usa Supabase. Tiene seis tablas: `jugadores`, `cuentas`, `bibliotecas`, `cons
 
 ## Publicación
 
+- Vercel está conectado al repositorio: cada cambio en `main` se publica solo. Por eso, a `main` solo llega lo ya probado.
 - `vercel.json` fija la región `iad1`, en Virginia, junto a la base de datos, y la hora de la tarea diaria.
-- Las claves están en las variables de entorno de Vercel, solo para producción. Así, una versión de prueba no toca los datos reales.
+- Las claves están en las variables de entorno de Vercel, solo para producción. Así, una versión de prueba no toca los datos reales. `SESION_CLAVE` es distinta de la de desarrollo. Cambiar una clave no tiene efecto hasta volver a publicar.
 - La tarea diaria exige `CRON_SECRET`, que Vercel envía solo. Sin esa clave no responde a nadie.
 - Los cambios de tablas se aplican con `npm run tablas` antes de publicar el código que los usa.
 

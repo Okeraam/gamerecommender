@@ -2,7 +2,9 @@
 
 Página donde entras con tu cuenta de Steam, ves tu biblioteca y, si quieres, una IA te recomienda qué jugar: juegos que ya tienes y casi no has tocado, o juegos nuevos que encajan con tus gustos.
 
-**Estado:** ya se puede entrar con Steam, ver, buscar y filtrar la biblioteca, y pedir recomendaciones a la IA. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta. Todavía no está publicada: hay que ejecutarla en tu computadora.
+**Pruébala:** [gamerecommender-one.vercel.app](https://gamerecommender-one.vercel.app). Sin cuenta, puedes ver [el ejemplo](https://gamerecommender-one.vercel.app/ejemplo).
+
+**Estado:** ya se puede entrar con Steam, ver, buscar y filtrar la biblioteca, y pedir recomendaciones a la IA. También hay un ejemplo completo, con recomendaciones ya preparadas, que no pide cuenta.
 
 ## Ver el prototipo
 
