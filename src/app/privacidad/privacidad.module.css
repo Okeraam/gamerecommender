@@ -1,0 +1,9 @@
+.texto { max-width: 66ch; color: var(--texto-claro); text-wrap: pretty; }
+.texto h1 { font: var(--t-seccion); letter-spacing: -.012em; color: var(--blanco); }
+.texto h2 { margin-top: var(--e-40); font: 500 1.125rem/1.5 var(--letra); color: var(--blanco); }
+.texto p, .texto ul { margin-top: var(--e-12); }
+.texto .fecha { margin-top: var(--e-8); font: var(--t-apoyo); color: var(--texto-2); }
+.texto ul { display: grid; gap: var(--e-8); padding-left: var(--e-20); list-style: disc; }
+.texto strong { font-weight: 500; color: var(--blanco); }
+.texto a { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .texto a:hover { color: var(--blanco); } }

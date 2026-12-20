@@ -29,12 +29,14 @@ export async function registrarEntrada(steamId: string): Promise<string | null> 
   }
 }
 
-/** Se borran los datos de quien lleva 12 meses sin entrar. */
-async function borrarAusentes(): Promise<void> {
+/** Borra los datos de quien lleva 12 meses sin entrar. Devuelve si se pudo. */
+export async function borrarAusentes(): Promise<boolean> {
   try {
     await consultar("delete from jugadores where ultima_entrada < now() - interval '12 months'");
+    return true;
   } catch (error) {
     console.error("No se pudieron borrar los datos de jugadores ausentes:", error);
+    return false;
   }
 }
 

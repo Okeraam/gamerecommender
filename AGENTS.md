@@ -6,7 +6,7 @@
 
 Game Recommender es una página donde una persona entra con Steam, ve su biblioteca y, si quiere, una IA le recomienda qué jugar: juegos que ya tiene y casi no ha tocado, y otros que no tiene.
 
-**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`) y **Biblioteca** (`/biblioteca`). Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Falta publicar la página.
+**Estado:** funcionan la entrada con Steam, la lectura de la **Biblioteca** y las pantallas: bienvenida (`/`), **Demo** (`/ejemplo`), **Biblioteca** (`/biblioteca`) y `/privacidad`. Con sesión se piden **Recomendaciones** a la IA, se guardan las últimas y se pueden **Descartar** juegos. Falta publicar la página.
 
 ## Dónde está cada cosa
 
@@ -18,7 +18,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [docs/arquitectura.md](docs/arquitectura.md) | Piezas, pasos de una consulta, modelo de datos, riesgos y obligaciones con Steam |
 | [docs/guia-de-estilos.md](docs/guia-de-estilos.md) | Color, letra, espacio, movimiento, componentes y pantallas |
 | [docs/adr/](docs/adr/) | Decisiones importantes y sus motivos, numeradas |
-| [src/app/](src/app/) | Páginas, rutas de entrada (`entrar/`), `valores.css` con los valores de diseño y `global.css` |
+| [src/app/](src/app/) | Páginas, rutas de entrada (`entrar/`), la limpieza diaria (`tareas/diaria`), `valores.css` con los valores de diseño y `global.css` |
 | [src/componentes/](src/componentes/) | Componentes atómicos, uno por carpeta, con su estilo y sus pruebas |
 | [src/pantallas/](src/pantallas/) | Partes grandes que comparten las páginas: `Marco` (menú y contenido), `VistaDeBiblioteca` y `Recomendaciones` |
 | [src/juegos/](src/juegos/) | Reglas sobre los juegos: estado, búsqueda, textos, direcciones de imágenes y los datos de la **Demo** en `ejemplo.ts` |
@@ -28,6 +28,7 @@ Game Recommender es una página donde una persona entra con Steam, ve su bibliot
 | [base-de-datos/](base-de-datos/) | Cambios de tablas en SQL, numerados. Los aplica `scripts/tablas.mjs` |
 | [src/sesion/](src/sesion/) | Cookie de sesión y dirección pública de la página |
 | [.env.example](.env.example) | Claves y configuración que necesita el servidor |
+| [vercel.json](vercel.json) | Región y hora de la tarea diaria en Vercel |
 | [prototipo/](prototipo/) | Muestra visual sin conexión, en HTML, CSS y JavaScript |
 | `notas/` | Investigación y pendientes del dueño. Está fuera de Git, así que puede no existir |
 
@@ -99,6 +100,7 @@ Hace falta Node.js 24.15 o posterior y un archivo `.env.local`, copiado de `.env
 - Lo que solo debe existir en el servidor empieza con `import "server-only"`, y sus pruebas, con `// @vitest-environment node`.
 - `Recomendaciones` no sabe de dónde salen los juegos: recibe los grupos y avisa de lo que se pide. La **Demo** le da datos fijos y **Biblioteca**, los de la IA.
 - La cuadrícula oculta los juegos que no coinciden en vez de quitarlos, y no dibuja los que están fuera de la vista. Si la cambias, compruébala con más de mil juegos.
+- Si cambia qué datos se guardan o quién los recibe, actualiza `/privacidad` y su fecha en el mismo cambio.
 - Lo que responde la IA nunca se usa sin pasar por `validar`. Lo que el **Ajuste** pide evitar se quita antes de preguntarle, porque a veces lo elige igual.
 - Toda llamada a la IA va entre `apartarConsulta` y `anotarGasto`. Si la **Consulta** falla, se devuelve.
 - Para probar contra una base local hace falta un Postgres completo: PGlite mezcla las lecturas simultáneas. En las pruebas, que van de una en una, sí vale.

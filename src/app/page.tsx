@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Aviso } from "@/componentes/Aviso/Aviso";
 import { EnlaceBoton } from "@/componentes/Boton/EnlaceBoton";
@@ -32,7 +33,7 @@ export default function Bienvenida({ searchParams }: PageProps<"/">) {
           <Entrada searchParams={searchParams} />
         </Suspense>
       </div>
-      <p className={estilos.legal}>Proyecto personal, sin relación con Valve ni con Steam.</p>
+      <p className={estilos.legal}>Proyecto personal, sin relación con Valve ni con Steam. <Link href="/privacidad">Qué datos guarda</Link></p>
     </main>
   );
 }

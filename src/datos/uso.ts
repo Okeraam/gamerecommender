@@ -10,6 +10,7 @@ const NEURONAS_AL_DIA = 9_500;
 
 // Cloudflare empieza el día a las 00:00 UTC, y los límites con él.
 const HOY = "(now() at time zone 'utc')::date";
+const BORRAR_ANTERIOR = `delete from uso_de_ia where dia < ${HOY}`;
 
 export type Apartada = { estado: "apartada"; dia: string; quien: string; reserva: number; quedan: number };
 
@@ -33,11 +34,22 @@ export async function consultasQueQuedan(steamId: string): Promise<number | null
   }
 }
 
+/** Borra el uso de días anteriores. Devuelve si se pudo. */
+export async function borrarUsoAnterior(): Promise<boolean> {
+  try {
+    await consultar(BORRAR_ANTERIOR);
+    return true;
+  } catch (error) {
+    console.error("No se pudo borrar el uso de días anteriores:", error);
+    return false;
+  }
+}
+
 /** Aparta una Consulta y su gasto antes de llamar a la IA, para que dos a la vez no rebasen los límites. */
 export async function apartarConsulta(steamId: string, reserva: number): Promise<Apartada | { estado: "limite" | "agotada" | "sin-respuesta" }> {
   const quien = codigo(steamId);
   try {
-    await consultar(`delete from uso_de_ia where dia < ${HOY}`);
+    await consultar(BORRAR_ANTERIOR);
     const [persona] = await consultar<{ dia: string; consultas: number; intentos: number }>(
       `insert into uso_de_ia as u (dia, quien, consultas, intentos) values (${HOY}, $1, 1, 1)
        on conflict (dia, quien) do update set consultas = u.consultas + 1, intentos = u.intentos + 1

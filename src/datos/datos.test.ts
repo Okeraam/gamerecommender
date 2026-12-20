@@ -6,8 +6,8 @@ import type { Juego } from "@/steam/biblioteca";
 import { borrarCopia, caducarCopia, guardarCopia, leerCopia } from "./bibliotecas";
 import type { GruposGuardados } from "@/recomendador/presentar";
 import { guardarConsulta, guardarDescartado, leerHistorial } from "./consultas";
-import { anotarGasto, apartarConsulta, consultasQueQuedan, devolverConsulta, marcarAgotada, type Apartada } from "./uso";
-import { borrarJugador, registrarEntrada, sigueRegistrado } from "./jugadores";
+import { anotarGasto, apartarConsulta, borrarUsoAnterior, consultasQueQuedan, devolverConsulta, marcarAgotada, type Apartada } from "./uso";
+import { borrarAusentes, borrarJugador, registrarEntrada, sigueRegistrado } from "./jugadores";
 
 // Un Postgres de verdad, en memoria, con los mismos archivos que se aplican en Supabase.
 const base = new PGlite();
@@ -98,6 +98,8 @@ test("si la base de datos no responde, lo dice sin romper la página", async () 
   expect(await guardarDescartado(ID, 1)).toBe(false);
   expect(await consultasQueQuedan(ID)).toBeNull();
   expect(await apartarConsulta(ID, 1)).toEqual({ estado: "sin-respuesta" });
+  expect(await borrarAusentes()).toBe(false);
+  expect(await borrarUsoAnterior()).toBe(false);
 });
 
 const grupos = (id: number): GruposGuardados => ({ tienes: [{ id, nombre: "«ñ» '", motivo: "m", imagen: { normal: "n" }, avisos: [] }], descubrir: [] });
@@ -159,4 +161,14 @@ test("al día siguiente se empieza de cero y se borra lo anterior", async () => 
   expect(await consultasQueQuedan(ID)).toBe(5);
   expect(await apartar()).toMatchObject({ quedan: 4 });
   expect(await contar("uso_de_ia")).toBe(2);
+});
+
+test("la limpieza diaria borra el uso de ayer y conserva el de hoy", async () => {
+  await apartar();
+  await base.exec("update uso_de_ia set dia = dia - 1");
+  await apartar(OTRO);
+  await base.exec("insert into uso_de_ia (dia, quien) values ((now() at time zone 'utc')::date - 1, 'ayer')");
+  expect(await borrarUsoAnterior()).toBe(true);
+  expect(await contar("uso_de_ia")).toBe(2);
+  expect(await consultasQueQuedan(OTRO)).toBe(4);
 });

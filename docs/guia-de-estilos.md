@@ -219,7 +219,7 @@ Con ellos se arman el menú, el carrusel, la cuadrícula, el formulario de **Aju
 
 ### Bienvenida
 
-Un muro de portadas va del color al gris, como la propia **Biblioteca**. A un lado está el texto: "Tu próximo juego quizá ya es tuyo", una explicación breve, el botón de Steam y "Ver un ejemplo" como botón de texto. Abajo se aclara que es un proyecto personal, sin relación con Valve ni con Steam.
+Un muro de portadas va del color al gris, como la propia **Biblioteca**. A un lado está el texto: "Tu próximo juego quizá ya es tuyo", una explicación breve, el botón de Steam y "Ver un ejemplo" como botón de texto. Abajo se aclara que es un proyecto personal, sin relación con Valve ni con Steam, con un enlace a **Privacidad**.
 
 El botón de Steam es una imagen en inglés de 180 × 35 px. No se recorta, recolorea ni estira. Para que sea fácil de pulsar, su zona activa mide 44 px de alto, y su descripción para lectores de pantalla está en español.
 
@@ -235,7 +235,11 @@ Mientras la IA elige, las portadas más jugadas esperan quietas y en gris. El de
 
 Bajo el título de la **Biblioteca** va cuándo se leyó, con "Actualizar" al lado. En el menú, junto a la cuenta, el icono de salir.
 
-Después del último juego va "Borrar mis datos", como botón de texto. Abre una ventana sobre un velo negro del 66 %, que dice qué se borra y ofrece "Cancelar", con el foco, y el botón de borrado. Si algo falla, lo dice ahí mismo.
+Después del último juego van "Borrar mis datos" y "Privacidad", como botones de texto. El primero abre una ventana sobre un velo negro del 66 %, que dice qué se borra y ofrece "Cancelar", con el foco, y el botón de borrado. Si algo falla, lo dice ahí mismo.
+
+### Privacidad
+
+Solo texto, en una columna de 66 caracteres como máximo. Los enlaces dentro de un texto van subrayados.
 
 ### Página que no existe
 

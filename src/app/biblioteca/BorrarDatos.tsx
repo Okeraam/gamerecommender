@@ -3,6 +3,7 @@
 import { useActionState, useId, useRef } from "react";
 import { Aviso } from "@/componentes/Aviso/Aviso";
 import { Boton } from "@/componentes/Boton/Boton";
+import { EnlaceBoton } from "@/componentes/Boton/EnlaceBoton";
 import { Icono } from "@/componentes/Icono/Icono";
 import { borrarDatos } from "./acciones";
 import estilos from "./BorrarDatos.module.css";
@@ -15,6 +16,7 @@ export function BorrarDatos() {
   return (
     <div className={estilos.zona}>
       <Boton variante="texto" onClick={() => ventana.current?.showModal()}>Borrar mis datos</Boton>
+      <EnlaceBoton href="/privacidad" variante="texto">Privacidad</EnlaceBoton>
       <dialog ref={ventana} className={estilos.ventana} aria-labelledby={`${id}-titulo`} aria-describedby={`${id}-texto`}>
         <h2 id={`${id}-titulo`} className={estilos.titulo}>¿Borrar tus datos?</h2>
         <p id={`${id}-texto`} className={estilos.texto}>

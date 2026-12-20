@@ -6,6 +6,8 @@
 .aviso { margin-top: var(--e-24); }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-12); margin-top: var(--e-32); }
 .legal { max-width: 60ch; font: var(--t-apoyo); color: var(--texto-claro); }
+.legal a { display: inline-block; padding: var(--e-4) 0; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .legal a:hover { color: var(--blanco); } }
 
 .muro { position: absolute; inset: 0 0 auto 38%; z-index: -2; display: grid; grid-template-columns: repeat(6, 1fr); align-content: start; gap: var(--e-12); }
 .pagina::before {

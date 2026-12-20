@@ -86,8 +86,15 @@ Se usa Supabase. Tiene seis tablas: `jugadores`, `cuentas`, `bibliotecas`, `cons
 - Todas las tablas llevan activada la seguridad por filas (RLS) y ninguna política. Así, la API pública de Supabase no deja leer ni escribir nada.
 - Hay una sola dirección, la del *transaction pooler*, para la página y para los cambios de tablas. Está pensada para servidores como los de Vercel y no admite sentencias preparadas. La conexión directa no sirve en redes sin IPv6, como la del dueño.
 - Cada cambio de tablas es un archivo SQL numerado en [`base-de-datos/`](../base-de-datos/). `npm run tablas` aplica los que falten y los apunta en `cambios_de_tablas`.
-- Los datos de quien lleva 12 meses sin entrar se borran cuando entra cualquier otro **Jugador**.
+- Una tarea diaria, `/tareas/diaria`, borra los datos de quien lleva 12 meses sin entrar y el uso de la IA de días anteriores. Los ausentes también se borran cuando entra cualquier otro **Jugador**.
 - `uso_de_ia` no está ligada al **Jugador** y sobrevive al borrado de sus datos. Si no, bastaría con borrar y volver a entrar para tener más **Consultas**. Guarda un código calculado con `SESION_CLAVE`, no el SteamID, y se vacía con la primera **Consulta** de otro día.
+
+## Publicación
+
+- `vercel.json` fija la región `iad1`, en Virginia, junto a la base de datos, y la hora de la tarea diaria.
+- Las claves están en las variables de entorno de Vercel, solo para producción. Así, una versión de prueba no toca los datos reales.
+- La tarea diaria exige `CRON_SECRET`, que Vercel envía solo. Sin esa clave no responde a nadie.
+- Los cambios de tablas se aplican con `npm run tablas` antes de publicar el código que los usa.
 
 ## Modelo de datos
 
@@ -111,14 +118,14 @@ Cada juego y cada cuenta llevan su **Plataforma**. Al añadir otra, no hay que c
 | La IA empieza a costar dinero | Mantener la cuenta de Cloudflare en el plan gratuito, sin contratar Workers Paid |
 | Los **Motivos** inventan datos | Dar datos reales en los **Candidatos** y pedir que no se citen cifras que no estén ahí |
 | La duración no aparece en los datos de Steam que revisamos, así que "algo corto" es una estimación de la IA | No mostrar horas de duración. Evaluar una fuente especializada más adelante |
-| Supabase [pausa los proyectos gratuitos](https://supabase.com/pricing) tras una semana sin actividad y no les hace copias de seguridad | Que entrar y ver la **Biblioteca** funcionen aunque la base de datos no responda. Decidir antes de publicar cómo evitar la pausa |
+| Supabase [pausa los proyectos gratuitos](https://supabase.com/pricing) tras una semana sin actividad y no les hace copias de seguridad | Que entrar y ver la **Biblioteca** funcionen aunque la base de datos no responda. La tarea diaria de Vercel la mantiene activa. Supabase avisa por correo antes de pausar |
 | La IA elegida deja de estar disponible o sale cara | Aislar el modelo y al proveedor en un solo módulo |
 
 ## Obligaciones con Steam
 
 Según los [términos de la API](https://steamcommunity.com/dev/apiterms):
 
-- Publicar una política de privacidad que diga qué datos se guardan y en qué países.
+- Publicar una política de privacidad que diga qué datos se guardan y en qué países. Está en `/privacidad`, y hay que cambiarla si cambia lo que se guarda o quién lo recibe.
 - Consultar los datos de una persona solo cuando ella lo pide.
 - No aparentar relación con Valve.
 - No pasar de 100,000 llamadas al día.

@@ -79,7 +79,7 @@ Steam admite cuentas [desde los 13 años](https://store.steampowered.com/subscri
 - Avisa de que las **Recomendaciones** las hace una IA.
 - No recomienda juegos con contenido sexual explícito, en ninguna de las dos secciones.
 - Muestra los avisos de contenido que Steam publica de cada juego.
-- Guarda los datos mínimos y permite borrarlos.
+- Guarda los datos mínimos, permite borrarlos y lo explica en `/privacidad`.
 
 Antes de publicar hay que revisar qué exigen las leyes de protección de menores y de datos en los países a los que se dirija la página.
 
